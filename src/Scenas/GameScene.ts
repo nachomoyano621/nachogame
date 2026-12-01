@@ -17,6 +17,7 @@ import { Sfx } from "../core/Sfx";
 import { Storage } from "../core/Storage";
 import { newRunId } from "../core/Records";
 import { Achievements } from "../core/Achievements";
+import { Online } from "../core/Online";
 import { Background, LEVEL_NAMES } from "../game/Background";
 import { AcidBall, Boss, BossConfig, BossCtx, FINAL_BOSS, SHOTS, WORLD_BOSSES } from "../game/Boss";
 import { BALL, Bullet, SHURIKEN, WeaponDef, WeaponId, getWeapon } from "../game/weapons";
@@ -1827,6 +1828,11 @@ export class GameScene extends Container implements IScene {
       };
       stats.run = run;
       Storage.saveRun(this.credits > 0 ? run : null);
+    }
+    // ranking mundial (si ya cargó sus iniciales alguna vez) y estadística anónima de la partida
+    void Online.logGame(stats, this.livesLost);
+    if (Storage.lastName) {
+      void Online.submitScore(stats, Storage.lastName);
     }
     this.state = "done"; // congela hasta que se aplique el cambio de escena
     SceneManager.change(won ? new WinScene(stats) : new FinalScene(stats));

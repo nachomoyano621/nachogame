@@ -1,6 +1,7 @@
 import { Container, Graphics, Rectangle, Sprite, Text } from "pixi.js";
 import { DIFFICULTIES, HEIGHT, WIDTH, WORLDS, getDifficulty } from "../config";
 import { Records, TOP_N } from "../core/Records";
+import { Online } from "../core/Online";
 import { Sfx } from "../core/Sfx";
 import { Storage } from "../core/Storage";
 import { CharacterId, getCharacter } from "../game/characters";
@@ -44,6 +45,10 @@ export class RecordsOverlay extends Container {
   private ready = 0.5;
   private t = 0;
   private closed = false;
+  /** Qué ranking se ve: el de este celu/compu o el mundial. */
+  private source: "local" | "world" = "local";
+  /** Para descartar respuestas viejas del ranking mundial. */
+  private worldReq = 0;
 
   constructor(private readonly o: RecordsOpts) {
     super();
@@ -172,6 +177,7 @@ export class RecordsOverlay extends Container {
     }
     const name = this.letters.map((l) => CHARS[l]).join("");
     Records.submit(stats, name);
+    void Online.submitScore(stats, name);
     Sfx.power();
     this.highlightId = stats.runId;
     this.ready = 0.3;
@@ -213,7 +219,33 @@ export class RecordsOverlay extends Container {
       this.content.addChild(tab);
     });
 
-    const list = Records.top(this.difficulty);
+    // pestañas: ranking de este dispositivo o el mundial
+    if (Online.enabled) {
+      ([["local", "📱 ESTE CELU"], ["world", "🌎 MUNDIAL"]] as const).forEach(([src, label], k) => {
+        const on = this.source === src;
+        const b = new Graphics();
+        b.lineStyle(4, on ? 0xffffff : 0x80d8ff, on ? 1 : 0.6);
+        b.beginFill(on ? 0x0277bd : 0x000000, on ? 1 : 0.55);
+        b.drawRoundedRect(-120, -26, 240, 52, 16);
+        b.endFill();
+        b.position.set(WIDTH / 2 + (k === 0 ? -390 : 390), 255);
+        const t = new Text(label, style({ fontSize: 24, strokeThickness: 5 }));
+        t.anchor.set(0.5);
+        b.addChild(t);
+        b.interactive = true;
+        b.cursor = "pointer";
+        b.on("pointertap", () => this.setSource(src));
+        this.content.addChild(b);
+      });
+    }
+    const world = this.source === "world";
+    const list = world ? this.worldList ?? [] : Records.top(this.difficulty);
+    if (world && this.worldStatus) {
+      const st = new Text(this.worldStatus, style({ fontSize: 30, fill: "#80d8ff", strokeThickness: 5 }));
+      st.anchor.set(0.5);
+      st.position.set(WIDTH / 2, 630);
+      this.content.addChild(st);
+    }
     for (let i = 0; i < TOP_N; i++) {
       const y = 445 + i * 92;
       const e = list[i];
@@ -265,10 +297,45 @@ export class RecordsOverlay extends Container {
 
     const ok = new TextButton("✔  LISTO (ENTER)", () => this.close(), { width: 440, height: 80, fontSize: 34, color: diff.color });
     ok.position.set(WIDTH / 2, 915);
-    const note = new Text(this.o.switchable && !TOUCH ? "← → cambiar dificultad  ·  los récords quedan guardados en este navegador" : "Los récords quedan guardados en este navegador", style({ fontSize: 20, strokeThickness: 4, fill: "#bdbdbd" }));
+    const note = new Text(world ? "Ranking de todos los que juegan Tomi Game (sólo se guardan las iniciales)" : this.o.switchable && !TOUCH ? "← → cambiar dificultad  ·  los récords quedan guardados en este navegador" : "Los récords quedan guardados en este navegador", style({ fontSize: 20, strokeThickness: 4, fill: "#bdbdbd" }));
     note.anchor.set(0.5);
     note.position.set(WIDTH / 2, 980);
     this.content.addChild(ok, note);
+  }
+
+private worldList: { id: string; name: string; score: number; character: string; world: number; won: boolean; date: number }[] | null = null;
+  private worldStatus = "";
+
+  private setSource(src: "local" | "world"): void {
+    if (src === this.source) {
+      return;
+    }
+    this.source = src;
+    Sfx.click();
+    if (src === "world") {
+      this.loadWorld();
+    }
+    this.buildTable();
+  }
+
+  /** Pide el ranking mundial de la dificultad que se está viendo. */
+  private loadWorld(): void {
+    const req = ++this.worldReq;
+    this.worldList = null;
+    this.worldStatus = "Cargando el ranking mundial…";
+    Online.top("aventura", this.difficulty, TOP_N)
+      .then((list) => {
+        if (req !== this.worldReq || this.closed || this.destroyed) return;
+        this.worldList = list.map((e) => ({ ...e, id: "", date: 0 }));
+        this.worldStatus = list.length ? "" : "Todavía nadie entró al ranking mundial. ¡Sé el primero!";
+        if (this.source === "world" && this.mode === "table") this.buildTable();
+      })
+      .catch(() => {
+        if (req !== this.worldReq || this.closed || this.destroyed) return;
+        this.worldList = [];
+        this.worldStatus = "Sin conexión: probá de nuevo más tarde";
+        if (this.source === "world" && this.mode === "table") this.buildTable();
+      });
   }
 
   private setDifficulty(id: string): void {
@@ -277,6 +344,9 @@ export class RecordsOverlay extends Container {
     }
     this.difficulty = id;
     Sfx.click();
+    if (this.source === "world") {
+      this.loadWorld();
+    }
     this.buildTable();
   }
 

@@ -1,0 +1,55 @@
+rules_version = '2';
+
+// Reglas de seguridad de Tomi Game (pegar en Firebase > Firestore Database > Reglas).
+// El juego no tiene usuarios: cualquiera puede leer el ranking y sumar su puntaje,
+// pero sólo con el formato correcto, sin poder borrar ni bajar puntajes de otros.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Ranking mundial: una colección por modo y dificultad (rk_aventura_medio, rk_sinfin_facil, rk_dia_20261201_dificil...)
+    match /{coll}/{runId} {
+      function isRanking() {
+        return coll.matches('rk_(aventura|sinfin)_(facil|medio|dificil)') || coll.matches('rk_dia_[0-9]{8}_(facil|medio|dificil)');
+      }
+      function validScore() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['name', 'score', 'character', 'world', 'won', 'date'])
+          && d.keys().hasAll(['name', 'score', 'character', 'world', 'won', 'date'])
+          && d.name is string && d.name.matches('[A-Z0-9]{3}')
+          && d.score is int && d.score > 0 && d.score <= 500000
+          && d.character in ['vikingo', 'ninja', 'robot', 'astro', 'rojinegro']
+          && d.world is int && d.world >= 1 && d.world <= 9
+          && d.won is bool
+          && d.date is timestamp
+          && runId.size() <= 40;
+      }
+      function validGame() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['mode', 'difficulty', 'character', 'world', 'won', 'score', 'seconds', 'livesLost', 'twoPlayers', 'version', 'date'])
+          && d.mode in ['aventura', 'sinfin', 'dia']
+          && d.difficulty in ['facil', 'medio', 'dificil']
+          && d.character in ['vikingo', 'ninja', 'robot', 'astro', 'rojinegro']
+          && d.world is int && d.world >= 1 && d.world <= 9
+          && d.won is bool
+          && d.score is int && d.score >= 0 && d.score <= 500000
+          && d.seconds is int && d.seconds >= 0 && d.seconds <= 86400
+          && d.livesLost is int && d.livesLost >= 0 && d.livesLost <= 1000
+          && d.twoPlayers is bool
+          && d.version is string && d.version.size() <= 20
+          && d.date is timestamp;
+      }
+
+      // ranking: cualquiera lo lee; se crea o se mejora (nunca se baja ni se cambian las iniciales)
+      allow read: if isRanking();
+      allow create: if isRanking() && validScore();
+      allow update: if isRanking() && validScore()
+        && request.resource.data.score >= resource.data.score
+        && request.resource.data.name == resource.data.name;
+
+      // estadísticas anónimas de partidas: sólo se escriben (se miran desde la consola de Firebase)
+      allow create, update: if coll == 'partidas' && validGame();
+
+      allow delete: if false;
+    }
+  }
+}
