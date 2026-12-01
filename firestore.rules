@@ -25,7 +25,7 @@ service cloud.firestore {
       }
       function validGame() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['mode', 'difficulty', 'character', 'world', 'won', 'score', 'seconds', 'livesLost', 'twoPlayers', 'version', 'date'])
+        return d.keys().hasOnly(['mode', 'difficulty', 'character', 'world', 'won', 'score', 'seconds', 'livesLost', 'twoPlayers', 'version', 'device', 'date'])
           && d.mode in ['aventura', 'sinfin', 'dia']
           && d.difficulty in ['facil', 'medio', 'dificil']
           && d.character in ['vikingo', 'ninja', 'robot', 'astro', 'rojinegro']
@@ -36,7 +36,25 @@ service cloud.firestore {
           && d.livesLost is int && d.livesLost >= 0 && d.livesLost <= 1000
           && d.twoPlayers is bool
           && d.version is string && d.version.size() <= 20
+          && (!('device' in d) || (d.device is string && d.device.size() <= 20))
           && d.date is timestamp;
+      }
+      function validVisit() {
+        let d = request.resource.data;
+        let keys = ['device', 'visit', 'start', 'last', 'seconds', 'games', 'best', 'mobile', 'installed', 'screen', 'lang', 'from', 'version'];
+        return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+          && d.device is string && d.device.size() <= 20
+          && d.visit is int && d.visit >= 1 && d.visit <= 100000
+          && d.start is timestamp && d.last is timestamp
+          && d.seconds is int && d.seconds >= 0 && d.seconds <= 86400
+          && d.games is int && d.games >= 0 && d.games <= 10000
+          && d.best is int && d.best >= 0 && d.best <= 500000
+          && d.mobile is bool && d.installed is bool
+          && d.screen is string && d.screen.size() <= 12
+          && d.lang is string && d.lang.size() <= 12
+          && d.from is string && d.from.size() <= 60
+          && d.version is string && d.version.size() <= 20
+          && runId.size() <= 40;
       }
 
       // ranking: cualquiera lo lee; se crea o se mejora (nunca se baja ni se cambian las iniciales)
@@ -48,6 +66,13 @@ service cloud.firestore {
 
       // estadísticas anónimas de partidas: sólo se escriben (se miran desde la consola de Firebase)
       allow create, update: if coll == 'partidas' && validGame();
+
+      // visitas anónimas (un documento por visita; el tiempo sólo puede crecer)
+      allow create: if coll == 'visitas' && validVisit();
+      allow update: if coll == 'visitas' && validVisit()
+        && request.resource.data.seconds >= resource.data.seconds
+        && request.resource.data.device == resource.data.device
+        && request.resource.data.start == resource.data.start;
 
       allow delete: if false;
     }

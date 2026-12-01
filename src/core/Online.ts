@@ -2,6 +2,7 @@ import { FIREBASE } from "../firebaseConfig";
 import { WORLDS } from "../config";
 import { GameStats } from "../game/types";
 import { todayKey } from "../game/modes";
+import { Analytics, noTrack } from "./Analytics";
 
 /** Una fila del ranking mundial. */
 export interface OnlineEntry {
@@ -29,7 +30,7 @@ export function rankingCollection(mode: string, difficulty: string): string {
   return mode === "dia" ? `rk_dia_${todayKey().replace(/-/g, "")}_${difficulty}` : `rk_${mode}_${difficulty}`;
 }
 
-async function request(method: string, url: string, body?: unknown): Promise<unknown> {
+async function request(method: string, url: string, body?: unknown, keepalive = false): Promise<unknown> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
@@ -38,6 +39,7 @@ async function request(method: string, url: string, body?: unknown): Promise<unk
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
       signal: ctrl.signal,
+      keepalive,
     });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
@@ -65,9 +67,9 @@ function writePending(list: Pending[]): void {
 }
 
 /** Manda un documento; si no hay internet, queda en espera para mandarlo después. */
-async function send(path: string, body: unknown): Promise<boolean> {
+async function send(path: string, body: unknown, keepalive = false): Promise<boolean> {
   try {
-    await request("PATCH", `${base()}/${path}?key=${FIREBASE.apiKey}`, body);
+    await request("PATCH", `${base()}/${path}?key=${FIREBASE.apiKey}`, body, keepalive);
     return true;
   } catch {
     const list = readPending().filter((p) => p.path !== path);
@@ -79,6 +81,83 @@ async function send(path: string, body: unknown): Promise<boolean> {
 
 const str = (v: string): { stringValue: string } => ({ stringValue: v });
 const int = (v: number): { integerValue: string } => ({ integerValue: String(Math.max(0, Math.round(v))) });
+
+const DEVICE_KEY = "tomigame.dispositivo";
+const HEARTBEAT_MS = 60000;
+
+/** Identificador anónimo de este celu/compu (al azar, no dice quién es) y cuántas veces entró. */
+function deviceInfo(): { id: string; visit: number } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DEVICE_KEY) ?? "null") as { id: string; visits: number } | null;
+    const id = saved?.id ?? Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    const visits = (saved?.visits ?? 0) + 1;
+    localStorage.setItem(DEVICE_KEY, JSON.stringify({ id, visits }));
+    return { id, visit: visits };
+  } catch {
+    return { id: Math.random().toString(36).slice(2, 14), visit: 1 };
+  }
+}
+
+/** La visita actual: cuánto tiempo estuvo (con la pestaña a la vista), partidas y mejor puntaje. */
+const visit = {
+  started: false,
+  device: "",
+  number: 1,
+  path: "",
+  start: new Date(),
+  seconds: 0,
+  sentSeconds: -1,
+  games: 0,
+  best: 0,
+  visibleSince: 0,
+};
+
+function visibleSeconds(): number {
+  const now = performance.now();
+  if (visit.visibleSince) {
+    visit.seconds += (now - visit.visibleSince) / 1000;
+    visit.visibleSince = document.visibilityState === "visible" ? now : 0;
+  }
+  return Math.min(86400, Math.round(visit.seconds));
+}
+
+function sendVisit(closing = false): void {
+  const seconds = visibleSeconds();
+  if (!visit.started || (seconds === visit.sentSeconds && !closing)) {
+    return;
+  }
+  visit.sentSeconds = seconds;
+  let from = "directo";
+  try {
+    if (document.referrer) {
+      from = new URL(document.referrer).hostname.slice(0, 60) || "directo";
+    }
+  } catch {
+    // referrer raro: queda "directo"
+  }
+  const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+  void send(
+    visit.path,
+    {
+      fields: {
+        device: str(visit.device),
+        visit: int(Math.min(100000, visit.number)),
+        start: { timestampValue: visit.start.toISOString() },
+        last: { timestampValue: new Date().toISOString() },
+        seconds: int(seconds),
+        games: int(Math.min(10000, visit.games)),
+        best: int(Math.min(500000, visit.best)),
+        mobile: { booleanValue: "ontouchstart" in window || navigator.maxTouchPoints > 0 },
+        installed: { booleanValue: !!standalone },
+        screen: str(`${screen.width}x${screen.height}`.slice(0, 12)),
+        lang: str((navigator.language || "?").slice(0, 12)),
+        from: str(from),
+        version: str(VERSION),
+      },
+    },
+    closing,
+  );
+}
 
 /** Ranking mundial y estadísticas en Firestore (por su API REST, sin librerías extra). */
 export const Online = {
@@ -105,12 +184,60 @@ export const Online = {
     });
   },
 
+  /** Empieza a contar la visita: quién (anónimo), cuánto tiempo está, desde dónde llegó. */
+  startVisit(): void {
+    if (!Online.enabled || visit.started || noTrack()) {
+      return;
+    }
+    const d = deviceInfo();
+    visit.started = true;
+    visit.device = d.id;
+    visit.number = d.visit;
+    visit.start = new Date();
+    visit.path = `visitas/${d.id}-${Date.now().toString(36)}`;
+    visit.visibleSince = document.visibilityState === "visible" ? performance.now() : 0;
+    sendVisit();
+    setInterval(() => {
+      if (document.visibilityState === "visible") {
+        sendVisit();
+      }
+    }, HEARTBEAT_MS);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        sendVisit(true);
+      } else {
+        visibleSeconds();
+        visit.visibleSince = performance.now();
+      }
+    });
+    window.addEventListener("pagehide", () => sendVisit(true));
+  },
+
+  /** Identificador anónimo del dispositivo (vacío si no se cuenta). */
+  get device(): string {
+    return visit.device;
+  },
+
   /** Estadística anónima de una partida (para ajustar la dificultad con datos reales). */
   async logGame(stats: GameStats, livesLost: number): Promise<boolean> {
+    const world = stats.bossDefeated || stats.reachedBoss ? WORLDS + 1 : stats.level;
+    Analytics.event("game_end", {
+      mode: stats.options?.mode ?? "aventura",
+      difficulty: stats.difficulty,
+      character: stats.characterId,
+      world: Math.min(WORLDS + 1, world),
+      won: stats.bossDefeated,
+      score: Math.round(stats.score),
+      seconds: Math.round(stats.time),
+    });
     if (!Online.enabled) {
       return false;
     }
-    const world = stats.bossDefeated || stats.reachedBoss ? WORLDS + 1 : stats.level;
+    if (visit.started) {
+      visit.games++;
+      visit.best = Math.max(visit.best, Math.round(stats.score));
+      sendVisit();
+    }
     return send(`partidas/${stats.runId}-${Math.round(stats.time)}`, {
       fields: {
         mode: str(stats.options?.mode ?? "aventura"),
@@ -123,6 +250,7 @@ export const Online = {
         livesLost: int(livesLost),
         twoPlayers: { booleanValue: !!stats.options?.p2Id },
         version: str(VERSION),
+        device: str(visit.device || "-"),
         date: { timestampValue: new Date().toISOString() },
       },
     });

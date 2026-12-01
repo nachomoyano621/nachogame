@@ -20,6 +20,7 @@ import { style } from "./ui/styles";
 import { Keyboard } from "./utils/Keyboard";
 import { Install } from "./core/Install";
 import { Online } from "./core/Online";
+import { Analytics } from "./core/Analytics";
 
 const app = new Application({
   view: document.getElementById("pixi-canvas") as HTMLCanvasElement,
@@ -35,6 +36,9 @@ Keyboard.initialize();
 Install.init(process.env.NODE_ENV === "production");
 // ranking mundial: manda lo que quedó pendiente (partidas jugadas sin internet)
 void Online.flush();
+// estadísticas: visitas (Firestore) y Google Analytics (sólo en el juego publicado)
+Online.startVisit();
+Analytics.init(process.env.NODE_ENV === "production");
 window.addEventListener("online", () => void Online.flush());
 
 // Escala el canvas para que entre en la ventana manteniendo la relación 16:9 (letterbox).
