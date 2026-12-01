@@ -42,7 +42,7 @@ service cloud.firestore {
       function validVisit() {
         let d = request.resource.data;
         let keys = ['device', 'visit', 'start', 'last', 'seconds', 'games', 'best', 'mobile', 'installed', 'screen', 'lang', 'from', 'version'];
-        return d.keys().hasOnly(keys.concat(['tz'])) && d.keys().hasAll(keys)
+        return d.keys().hasOnly(keys.concat(['tz', 'plays'])) && d.keys().hasAll(keys)
           && d.device is string && d.device.size() <= 20
           && d.visit is int && d.visit >= 1 && d.visit <= 100000
           && d.start is timestamp && d.last is timestamp
@@ -53,6 +53,7 @@ service cloud.firestore {
           && d.screen is string && d.screen.size() <= 12
           && d.lang is string && d.lang.size() <= 12
           && (!('tz' in d) || (d.tz is string && d.tz.size() <= 40))
+          && (!('plays' in d) || (d.plays is int && d.plays >= 0 && d.plays <= 10000))
           && d.from is string && d.from.size() <= 60
           && d.version is string && d.version.size() <= 20
           && runId.size() <= 40;

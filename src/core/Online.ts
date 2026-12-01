@@ -84,6 +84,10 @@ const int = (v: number): { integerValue: string } => ({ integerValue: String(Mat
 
 const DEVICE_KEY = "tomigame.dispositivo";
 const HEARTBEAT_MS = 60000;
+/** Cada cuánto se suma tiempo de juego. */
+const TICK_MS = 5000;
+/** Sin tocar nada durante este tiempo (30 s), deja de contar (pestaña abierta pero nadie jugando). */
+const IDLE_MS = 30000;
 
 /** Identificador anónimo de este celu/compu (al azar, no dice quién es) y cuántas veces entró. */
 function deviceInfo(): { id: string; visit: number } {
@@ -108,17 +112,20 @@ const visit = {
   seconds: 0,
   sentSeconds: -1,
   games: 0,
+  /** Partidas empezadas (las terminadas son "games"). */
+  plays: 0,
   best: 0,
-  visibleSince: 0,
+  /** Último toque/tecla (performance.now). */
+  lastInput: 0,
 };
 
-function visibleSeconds(): number {
-  const now = performance.now();
-  if (visit.visibleSince) {
-    visit.seconds += (now - visit.visibleSince) / 1000;
-    visit.visibleSince = document.visibilityState === "visible" ? now : 0;
-  }
+/** Segundos jugando de verdad: pestaña a la vista y con teclas o toques en el último minuto. */
+function activeSeconds(): number {
   return Math.min(86400, Math.round(visit.seconds));
+}
+
+function isActive(): boolean {
+  return document.visibilityState === "visible" && performance.now() - visit.lastInput < IDLE_MS;
 }
 
 function timeZone(): string {
@@ -130,8 +137,9 @@ function timeZone(): string {
 }
 
 function sendVisit(closing = false): void {
-  const seconds = visibleSeconds();
-  if (!visit.started || (seconds === visit.sentSeconds && !closing)) {
+  const seconds = activeSeconds();
+  // sólo se manda si jugó algo desde la última vez (así una pestaña olvidada no figura "jugando ahora")
+  if (!visit.started || seconds === visit.sentSeconds) {
     return;
   }
   visit.sentSeconds = seconds;
@@ -154,6 +162,7 @@ function sendVisit(closing = false): void {
         last: { timestampValue: new Date().toISOString() },
         seconds: int(seconds),
         games: int(Math.min(10000, visit.games)),
+        plays: int(Math.min(10000, visit.plays)),
         best: int(Math.min(500000, visit.best)),
         mobile: { booleanValue: "ontouchstart" in window || navigator.maxTouchPoints > 0 },
         installed: { booleanValue: !!standalone },
@@ -205,22 +214,36 @@ export const Online = {
     visit.number = d.visit;
     visit.start = new Date();
     visit.path = `visitas/${d.id}-${Date.now().toString(36)}`;
-    visit.visibleSince = document.visibilityState === "visible" ? performance.now() : 0;
+    visit.lastInput = performance.now();
+    const touched = (): void => {
+      visit.lastInput = performance.now();
+    };
+    window.addEventListener("keydown", touched, true);
+    window.addEventListener("pointerdown", touched, true);
+    window.addEventListener("touchstart", touched, { capture: true, passive: true });
     sendVisit();
     setInterval(() => {
-      if (document.visibilityState === "visible") {
-        sendVisit();
+      if (isActive()) {
+        visit.seconds += TICK_MS / 1000;
       }
-    }, HEARTBEAT_MS);
+    }, TICK_MS);
+    setInterval(() => sendVisit(), HEARTBEAT_MS);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         sendVisit(true);
-      } else {
-        visibleSeconds();
-        visit.visibleSince = performance.now();
       }
     });
     window.addEventListener("pagehide", () => sendVisit(true));
+  },
+
+  /** Empezó una partida (aunque después cierre sin terminarla). */
+  gameStarted(): void {
+    if (!visit.started) {
+      return;
+    }
+    visit.plays++;
+    visit.sentSeconds = -1; // que se mande aunque todavía no haya sumado tiempo
+    sendVisit();
   },
 
   /** Identificador anónimo del dispositivo (vacío si no se cuenta). */

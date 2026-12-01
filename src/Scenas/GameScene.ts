@@ -223,6 +223,8 @@ export class GameScene extends Container implements IScene {
   constructor(private readonly def: CharacterDef, private readonly diff: Difficulty, run?: RunState, private readonly opts: GameOptions = DEFAULT_OPTIONS) {
     super();
     const p2def = this.opts.p2Id ? getCharacter(this.opts.p2Id) : null;
+    // estadística: empezó (o continuó) una partida
+    Online.gameStarted();
     // con dos jugadores las vidas son del equipo: las del que más tiene, +1
     this.startLives = Math.max(1, Math.min(MAX_LIVES, Math.max(def.lives, p2def?.lives ?? 0) + (p2def ? 1 : 0) + diff.extraLives));
     this.lives = this.startLives;
