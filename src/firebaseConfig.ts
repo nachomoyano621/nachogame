@@ -8,5 +8,5 @@ export const FIREBASE = {
   apiKey: "AIzaSyDRXMz0zhBB7knHT7OOG8bGVW6BImtvCGo",
   projectId: "tomi-game",
   /** Google Analytics (personas, tiempo de juego, país/ciudad, celu o compu). Ej: "G-XXXXXXX". */
-  measurementId: "",
+  measurementId: "G-MPX0KLCC3F",
 };

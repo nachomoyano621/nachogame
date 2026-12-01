@@ -121,6 +121,14 @@ function visibleSeconds(): number {
   return Math.min(86400, Math.round(visit.seconds));
 }
 
+function timeZone(): string {
+  try {
+    return (Intl.DateTimeFormat().resolvedOptions().timeZone || "?").slice(0, 40);
+  } catch {
+    return "?";
+  }
+}
+
 function sendVisit(closing = false): void {
   const seconds = visibleSeconds();
   if (!visit.started || (seconds === visit.sentSeconds && !closing)) {
@@ -151,6 +159,8 @@ function sendVisit(closing = false): void {
         installed: { booleanValue: !!standalone },
         screen: str(`${screen.width}x${screen.height}`.slice(0, 12)),
         lang: str((navigator.language || "?").slice(0, 12)),
+        // zona horaria del dispositivo (ej: America/Argentina/Cordoba): de dónde juegan, sin usar la IP
+        tz: str(timeZone()),
         from: str(from),
         version: str(VERSION),
       },

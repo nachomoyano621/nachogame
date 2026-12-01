@@ -46,6 +46,8 @@ export class Player extends Container {
 
   private readonly sprite: AnimatedSprite;
   private readonly baseScale: number;
+  /** Distancia mínima al borde de la pantalla para que el dibujo entero quede a la vista. */
+  private readonly edge: number;
   private readonly shieldG = new Graphics();
   private readonly carry = new Sprite(Texture.EMPTY);
   /** Arma en la mano (se da vuelta según hacia dónde mira). */
@@ -65,6 +67,7 @@ export class Player extends Container {
     this.sprite.anchor.set(0.5, 1);
     this.baseScale = scaleFor(def, frames);
     this.sprite.scale.set(this.baseScale);
+    this.edge = Math.max(50, Math.ceil((Math.max(...frames.map((t) => t.width)) * this.baseScale) / 2) + 8);
     this.sprite.animationSpeed = 0.2;
     this.sprite.play();
     this.addChild(this.sprite);
@@ -246,7 +249,7 @@ export class Player extends Container {
       this.onGround = false;
     }
 
-    this.x = Math.max(50, Math.min(WIDTH - 50, this.x));
+    this.x = Math.max(this.edge, Math.min(WIDTH - this.edge, this.x));
 
     this.animate(dt);
   }
