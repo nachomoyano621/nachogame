@@ -75,6 +75,11 @@ export class Sfx {
     notes.forEach((f, i) => Sfx.tone(f, f, step * 1.6, type, vol, i * step));
   }
 
+  /** Moneda: dos notas cortas y brillantes. */
+  public static coin(): void {
+    Sfx.tone(1175, 1175, 0.07, "square", 0.045);
+    Sfx.tone(1760, 1760, 0.22, "triangle", 0.09, 0.06);
+  }
   public static jump(): void {
     Sfx.tone(380, 760, 0.14, "square", 0.05);
   }

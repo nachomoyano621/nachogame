@@ -215,9 +215,8 @@ export class Boss extends Container {
     this.spr.play();
     const look = new filters.ColorMatrixFilter();
     if (cfg.lab) {
+      // verde mutante (con el dino dibujado por código, saturar más lo dejaba negro)
       look.hue(105, false);
-      look.saturate(0.4, true);
-      look.brightness(1.6, true);
       this.spr.filters = [look];
     } else if (cfg.hue) {
       look.hue(cfg.hue, false);

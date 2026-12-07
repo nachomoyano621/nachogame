@@ -1,9 +1,9 @@
 import * as PIXI from "pixi.js";
-import { Application, Graphics, Loader, Text } from "pixi.js";
+import { Application, Graphics, Text } from "pixi.js";
 import "@pixi/sound";
-import { assets } from "./Componentes/assets";
 import { Art, buildArt } from "./art/ProceduralArt";
 import { WArt, buildWorldArt } from "./art/WorldArt";
+import { buildOwnArt } from "./art/OwnArt";
 import { buildWeaponArt } from "./art/WeaponArt";
 import { buildCosmeticArt } from "./art/CosmeticArt";
 import { WORLD_ENEMIES } from "./game/worldEnemies";
@@ -84,13 +84,13 @@ function drawProgress(p: number): void {
 }
 drawProgress(0);
 
-Loader.shared.add(assets);
-Loader.shared.onProgress.add((l) => drawProgress(l.progress / 100));
-Loader.shared.load(() => {
+// Todo el arte y el sonido se generan por código (no hay imágenes ni audios que bajar)
+requestAnimationFrame(() => {
   app.stage.removeChild(loading, loadingText);
   loading.destroy();
   loadingText.destroy();
 
+  buildOwnArt(app.renderer);
   buildArt(app.renderer);
   buildWorldArt(app.renderer);
   buildWeaponArt(app.renderer);
