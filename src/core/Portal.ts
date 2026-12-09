@@ -15,6 +15,12 @@ interface CgSettings {
   muteAudio?: boolean;
 }
 
+/** Igual que localStorage, pero guardado en la cuenta de CrazyGames del jugador. */
+export interface CgData {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+}
+
 interface CgSdk {
   init: () => Promise<void>;
   environment: "uninitialized" | "local" | "crazygames" | "disabled";
@@ -27,6 +33,7 @@ interface CgSdk {
     settings?: CgSettings;
     addSettingsChangeListener?: (fn: (s: CgSettings) => void) => void;
   };
+  data?: CgData;
   ad: {
     requestAd: (type: "midgame" | "rewarded", cb: { adStarted?: () => void; adFinished?: () => void; adError?: (e: { code: string; message: string }) => void }) => void;
   };
@@ -56,6 +63,11 @@ export const Portal = {
   /** Es el build para portales (esconde instalar, pantalla completa propia, links y compartir). */
   embedded: NAME !== "",
   name: NAME,
+
+  /** Guardado de progreso de CrazyGames (Data Module); null fuera del portal o si el SDK no está. */
+  data(): CgData | null {
+    return ready()?.data ?? null;
+  },
 
   /** Arranca el SDK. Nunca falla: si no está, el juego sigue sin publicidad. */
   async init(): Promise<void> {

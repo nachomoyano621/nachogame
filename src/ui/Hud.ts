@@ -5,6 +5,7 @@ import { AudioCtl } from "../core/AudioCtl";
 import { L } from "../core/i18n";
 import { style } from "./styles";
 import { TOUCH } from "./touch";
+import { Portal } from "../core/Portal";
 
 export interface PowerStatus {
   shield: number; // segundos restantes (0 = inactivo)
@@ -239,7 +240,7 @@ export class Hud extends Container {
     const pt = new Text(L("PAUSA", "PAUSE"), style({ fontSize: 140, fill: "#ffffff", strokeThickness: 12 }));
     pt.anchor.set(0.5);
     pt.position.set(WIDTH / 2, HEIGHT / 2 - 60);
-    const ps = new Text(TOUCH ? L("Tocá II para seguir  ·  🔊 para el sonido", "Tap II to resume  ·  🔊 for sound") : L("P / ESC para seguir  ·  M sonido", "P / ESC to resume  ·  M sound"), style({ fontSize: 40 }));
+    const ps = new Text(TOUCH ? L("Tocá II para seguir  ·  🔊 para el sonido", "Tap II to resume  ·  🔊 for sound") : (Portal.embedded ? L("P para seguir  ·  M sonido", "P to resume  ·  M sound") : L("P / ESC para seguir  ·  M sonido", "P / ESC to resume  ·  M sound")), style({ fontSize: 40 }));
     ps.anchor.set(0.5);
     ps.position.set(WIDTH / 2, HEIGHT / 2 + 60);
     this.pauseLayer.addChild(dim, pt, ps);

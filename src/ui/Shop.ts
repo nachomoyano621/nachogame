@@ -7,6 +7,7 @@ import { Keyboard } from "../utils/Keyboard";
 import { TextButton } from "./Button";
 import { style } from "./styles";
 import { TOUCH } from "./touch";
+import { Portal } from "../core/Portal";
 
 const CARD_W = 310;
 const CARD_H = 430;
@@ -146,7 +147,7 @@ export class Shop extends Container {
     this.cont.position.set(WIDTH / 2, 905);
     this.addChild(this.cont);
 
-    const help = new Text((TOUCH ? L("Tocá un arma para comprarla  ·  ", "Tap a weapon to buy it  ·  ") : L("← → elegir  ·  ENTER comprar  ·  ESC seguir  ·  ", "← → choose  ·  ENTER buy  ·  ESC continue  ·  ")) + L("Si perdés una vida, perdés el arma. Las monedas que no gastes se guardan.", "Lose a life and you lose the weapon. Unspent coins are saved."), style({ fontSize: 22, strokeThickness: 4 }));
+    const help = new Text((TOUCH ? L("Tocá un arma para comprarla  ·  ", "Tap a weapon to buy it  ·  ") : (Portal.embedded ? L("← → elegir  ·  ENTER comprar  ·  ", "← → choose  ·  ENTER buy  ·  ") : L("← → elegir  ·  ENTER comprar  ·  ESC seguir  ·  ", "← → choose  ·  ENTER buy  ·  ESC continue  ·  "))) + L("Si perdés una vida, perdés el arma. Las monedas que no gastes se guardan.", "Lose a life and you lose the weapon. Unspent coins are saved."), style({ fontSize: 22, strokeThickness: 4 }));
     help.anchor.set(0.5);
     help.position.set(WIDTH / 2, 1010);
     this.addChild(help);

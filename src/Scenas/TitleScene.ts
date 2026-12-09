@@ -234,6 +234,16 @@ export class TitleScene extends Container implements IScene {
     this.iosHint.anchor.set(1, 0);
     this.iosHint.position.set(WIDTH - 24, 18);
     this.addChild(this.iosHint);
+    // política de privacidad (la piden los portales; el juego guarda estadísticas anónimas y el ranking)
+    const privacy = new Text(L("Privacidad", "Privacy policy"), style({ fontSize: 22, fill: "#e0e0e0", strokeThickness: 5 }));
+    privacy.position.set(24, 18);
+    privacy.interactive = true;
+    privacy.buttonMode = true;
+    privacy.on("pointertap", (e: { stopPropagation: () => void }) => {
+      e.stopPropagation();
+      window.open(new URL("privacy.html", window.location.href).href, "_blank", "noopener");
+    });
+    this.addChild(privacy);
     this.refreshInstall();
     this.offInstall = Install.onChange(() => this.refreshInstall());
 

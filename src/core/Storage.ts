@@ -1,4 +1,5 @@
 import type { RunState } from "../game/types";
+import { Portal } from "./Portal";
 
 /** Una fila del TOP 5. */
 export interface RecordEntry {
@@ -46,9 +47,29 @@ interface SaveData {
 
 const DEFAULTS: SaveData = { best: 0, bests: {}, difficulty: "medio", muted: false, character: "vikingo", run: null, records: {}, lastName: "", unlocked: [], achievements: [], counters: {}, tutorialDone: false, maxWorld: 1, owned: [], hat: null, trail: null, spent: 0 };
 
+/** En CrazyGames el progreso va a su Data Module (sigue al jugador); si no, al localStorage. */
+function store(): { getItem: (k: string) => string | null; setItem: (k: string, v: string) => void } {
+  const d = Portal.data();
+  if (d) {
+    try {
+      // primera vez con el SDK: se trae lo que ya estaba guardado en este navegador
+      if (d.getItem(KEY) === null) {
+        const local = localStorage.getItem(KEY);
+        if (local) {
+          d.setItem(KEY, local);
+        }
+      }
+    } catch {
+      // sin localStorage: no hay nada que migrar
+    }
+    return d;
+  }
+  return localStorage;
+}
+
 function read(): SaveData {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = store().getItem(KEY);
     if (raw) {
       return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<SaveData>) };
     }
@@ -60,7 +81,7 @@ function read(): SaveData {
 
 function write(patch: Partial<SaveData>): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch }));
+    store().setItem(KEY, JSON.stringify({ ...read(), ...patch }));
   } catch {
     // ignorado a propósito
   }
