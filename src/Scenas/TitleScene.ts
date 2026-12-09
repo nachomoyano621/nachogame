@@ -244,6 +244,18 @@ export class TitleScene extends Container implements IScene {
       window.open(new URL("privacy.html", window.location.href).href, "_blank", "noopener");
     });
     this.addChild(privacy);
+    // donaciones (Cafecito): sólo fuera de los portales, que no permiten links externos
+    if (!Portal.embedded) {
+      const cafe = new Text(L("☕ Apoyá el juego", "☕ Support the game"), style({ fontSize: 22, fill: "#ffd54f", strokeThickness: 5 }));
+      cafe.position.set(24, 48);
+      cafe.interactive = true;
+      cafe.buttonMode = true;
+      cafe.on("pointertap", (e: { stopPropagation: () => void }) => {
+        e.stopPropagation();
+        window.open("https://cafecito.app/nachomoyano621", "_blank", "noopener");
+      });
+      this.addChild(cafe);
+    }
     this.refreshInstall();
     this.offInstall = Install.onChange(() => this.refreshInstall());
 
