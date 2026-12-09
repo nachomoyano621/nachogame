@@ -13,10 +13,12 @@ import { Effects } from "../game/Effects";
 import { style } from "../ui/styles";
 import { TOUCH } from "../ui/touch";
 import { Install } from "../core/Install";
+import { L } from "../core/i18n";
 import { TextButton } from "../ui/Button";
 import { Keyboard } from "../utils/Keyboard";
 import { GameScene } from "./GameScene";
 import { StartScene } from "./StartScene";
+import { Portal } from "../core/Portal";
 
 const STRIPE = 140;
 const PARADE_Y = 985;
@@ -100,7 +102,7 @@ export class TitleScene extends Container implements IScene {
     this.title.position.set(WIDTH / 2, 160);
     this.addChild(this.title);
 
-    const sub = new Text(`¡Recorré ${WORLDS} mundos, juntá monedas y vencé a ${WORLDS + 1} jefes!`, style({ fontSize: 46, fill: "#ffffff", strokeThickness: 8 }));
+    const sub = new Text(L(`¡Recorré ${WORLDS} mundos, juntá monedas y vencé a ${WORLDS + 1} jefes!`, `Explore ${WORLDS} worlds, collect coins and beat ${WORLDS + 1} bosses!`), style({ fontSize: 46, fill: "#ffffff", strokeThickness: 8 }));
     sub.anchor.set(0.5);
     sub.position.set(WIDTH / 2, 305);
     this.addChild(sub);
@@ -147,12 +149,12 @@ export class TitleScene extends Container implements IScene {
     });
 
     // jefe final
-    const boss = new Text("…y al final, el DINO-X en el LABORATORIO SECRETO", style({ fontSize: 30, fill: "#b2ff59", strokeThickness: 6 }));
+    const boss = new Text(L("…y al final, el DINO-X en el LABORATORIO SECRETO", "…and in the end, DINO-X in the SECRET LAB"), style({ fontSize: 30, fill: "#b2ff59", strokeThickness: 6 }));
     boss.anchor.set(0.5);
     boss.position.set(WIDTH / 2, 625);
     this.addChild(boss);
 
-    this.press = new Text(TOUCH ? "TOCÁ  LA  PANTALLA  PARA  EMPEZAR" : "PRESIONÁ  ENTER  PARA  EMPEZAR", style({ fontSize: 58, fill: ["#ffffff", "#ffcdd2"], stroke: "#b71c1c", strokeThickness: 10 }));
+    this.press = new Text(TOUCH ? L("TOCÁ  LA  PANTALLA  PARA  EMPEZAR", "TAP  THE  SCREEN  TO  START") : L("PRESIONÁ  ENTER  PARA  EMPEZAR", "PRESS  ENTER  TO  START"), style({ fontSize: 58, fill: ["#ffffff", "#ffcdd2"], stroke: "#b71c1c", strokeThickness: 10 }));
     this.press.anchor.set(0.5);
     this.press.position.set(WIDTH / 2, 730);
     this.addChild(this.press);
@@ -161,8 +163,8 @@ export class TitleScene extends Container implements IScene {
     const run = Storage.run;
     if (run && run.credits > 0) {
       const fichas = "●".repeat(run.credits) + "○".repeat(Math.max(0, START_CREDITS - run.credits));
-      const where = run.lab ? "LABORATORIO" : `MUNDO ${run.world}`;
-      const cont = new Text(`${TOUCH ? "▶ TOCÁ ACÁ PARA CONTINUAR" : "C: CONTINUAR"}  ·  ${where}  ·  FICHAS ${fichas}`, style({ fontSize: 36, fill: "#b9f6ca", strokeThickness: 7 }));
+      const where = run.lab ? L("LABORATORIO", "LAB") : L(`MUNDO ${run.world}`, `WORLD ${run.world}`);
+      const cont = new Text(`${TOUCH ? L("▶ TOCÁ ACÁ PARA CONTINUAR", "▶ TAP HERE TO CONTINUE") : L("C: CONTINUAR", "C: CONTINUE")}  ·  ${where}  ·  ${L("FICHAS", "TOKENS")} ${fichas}`, style({ fontSize: 36, fill: "#b9f6ca", strokeThickness: 7 }));
       cont.anchor.set(0.5);
       cont.position.set(WIDTH / 2, 795);
       cont.interactive = true;
@@ -224,11 +226,11 @@ export class TitleScene extends Container implements IScene {
     add(WArt.brickMonster, 95, -500);
 
     // instalar como app (cuando el navegador lo permite)
-    this.installBtn = new TextButton("📲 INSTALAR", () => void Install.prompt(), { width: 280, height: 60, fontSize: 26, color: 0x2e7d32 });
+    this.installBtn = new TextButton(L("📲 INSTALAR", "📲 INSTALL"), () => void Install.prompt(), { width: 280, height: 60, fontSize: 26, color: 0x2e7d32 });
     this.installBtn.position.set(WIDTH - 170, 44);
     this.installBtn.on("pointertap", (e: { stopPropagation: () => void }) => e.stopPropagation());
     this.addChild(this.installBtn);
-    this.iosHint = new Text("📲 Instalalo: Compartir → Agregar a inicio", style({ fontSize: 22, strokeThickness: 5 }));
+    this.iosHint = new Text(L("📲 Instalalo: Compartir → Agregar a inicio", "📲 Install it: Share → Add to Home Screen"), style({ fontSize: 22, strokeThickness: 5 }));
     this.iosHint.anchor.set(1, 0);
     this.iosHint.position.set(WIDTH - 24, 18);
     this.addChild(this.iosHint);
@@ -246,7 +248,7 @@ export class TitleScene extends Container implements IScene {
 
   private refreshInstall(): void {
     this.installBtn.visible = Install.available && !Install.standalone;
-    this.iosHint.visible = Install.isIOS && !Install.standalone;
+    this.iosHint.visible = Install.isIOS && !Install.standalone && !Portal.embedded;
   }
 
   private onKey(code: string): void {

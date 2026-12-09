@@ -2,6 +2,7 @@ import { Rectangle, Sprite, Texture } from "pixi.js";
 import { Art } from "../art/ProceduralArt";
 import { WArt } from "../art/WorldArt";
 import { GROUND_Y } from "../config";
+import { L } from "../core/i18n";
 
 export class Coin extends Sprite {
   private static readonly SCALE = 0.22;
@@ -95,10 +96,10 @@ const TEX: Record<PowerKind, () => Texture> = {
 };
 
 export const POWER_LABEL: Record<PowerKind, string> = {
-  heart: "+1 VIDA",
-  shield: "¡ESCUDO DE COLÓN!",
-  magnet: "¡IMÁN!",
-  x2: "¡PUNTOS x2!",
+  heart: L("+1 VIDA", "+1 LIFE"),
+  shield: L("¡ESCUDO DE COLÓN!", "COLÓN SHIELD!"),
+  magnet: L("¡IMÁN!", "MAGNET!"),
+  x2: L("¡PUNTOS x2!", "x2 POINTS!"),
 };
 
 export class PowerUp extends Sprite {

@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { HEIGHT, WIDTH } from "../config";
 import { ACHIEVEMENTS, Achievements } from "../core/Achievements";
+import { L } from "../core/i18n";
 import { Sfx } from "../core/Sfx";
 import { Keyboard } from "../utils/Keyboard";
 import { TextButton } from "./Button";
@@ -28,7 +29,7 @@ export class AchievementsOverlay extends Container {
     this.addChild(dim);
 
     const got = Achievements.count;
-    const title = new Text(`🏅 LOGROS  ${got}/${ACHIEVEMENTS.length}`, style({ fontSize: 76, fill: ["#fff176", "#ff6f00"], stroke: "#3e0000", strokeThickness: 12 }));
+    const title = new Text(L(`🏅 LOGROS  ${got}/${ACHIEVEMENTS.length}`, `🏅 ACHIEVEMENTS  ${got}/${ACHIEVEMENTS.length}`), style({ fontSize: 76, fill: ["#fff176", "#ff6f00"], stroke: "#3e0000", strokeThickness: 12 }));
     title.anchor.set(0.5);
     title.position.set(WIDTH / 2, 95);
     this.addChild(title);
@@ -86,9 +87,9 @@ export class AchievementsOverlay extends Container {
       this.addChild(card);
     });
 
-    const ok = new TextButton("✔  LISTO (ENTER)", () => this.close(), { width: 440, height: 80, fontSize: 34, color: 0xd32f2f });
+    const ok = new TextButton(L("✔  LISTO (ENTER)", "✔  DONE (ENTER)"), () => this.close(), { width: 440, height: 80, fontSize: 34, color: 0xd32f2f });
     ok.position.set(WIDTH / 2, 800);
-    const note = new Text("Los logros quedan guardados en este navegador", style({ fontSize: 20, strokeThickness: 4, fill: "#bdbdbd" }));
+    const note = new Text(L("Los logros quedan guardados en este navegador", "Achievements are saved in this browser"), style({ fontSize: 20, strokeThickness: 4, fill: "#bdbdbd" }));
     note.anchor.set(0.5);
     note.position.set(WIDTH / 2, 865);
     this.addChild(ok, note);

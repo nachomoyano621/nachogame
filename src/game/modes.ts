@@ -1,6 +1,7 @@
 import { CharacterId } from "./characters";
 import { WORLDS } from "../config";
 import { Storage } from "../core/Storage";
+import { L } from "../core/i18n";
 
 /** Formas de jugar. */
 export type GameMode = "aventura" | "sinfin" | "dia";
@@ -29,12 +30,12 @@ export interface DailyRule {
 
 /** Reglas del DESAFÍO DEL DÍA (cambia cada día, igual para todos). */
 export const DAILY_RULES: DailyRule[] = [
-  { id: "bazooka", name: "SOLO BAZOOKA", desc: "Arrancás con bazooka y no la perdés nunca", icon: "🚀" },
-  { id: "turbo", name: "TODO A MIL", desc: "Todo va un 35% más rápido", icon: "⚡" },
-  { id: "meteoros", name: "LLUVIA DE METEORITOS", desc: "Caen meteoritos en todos los mundos", icon: "☄️" },
-  { id: "luna", name: "GRAVEDAD LUNAR", desc: "Saltás altísimo y caés despacito", icon: "🌙" },
-  { id: "craneos", name: "CRÁNEOS Y FANTASMAS", desc: "Hay cráneos para lanzar en todos los mundos", icon: "💀" },
-  { id: "oro", name: "MONEDAS DE ORO", desc: "Cada moneda vale el triple de puntos", icon: "🪙" },
+  { id: "bazooka", name: L("SOLO BAZOOKA", "BAZOOKA ONLY"), desc: L("Arrancás con bazooka y no la perdés nunca", "Start with a bazooka and never lose it"), icon: "🚀" },
+  { id: "turbo", name: L("TODO A MIL", "FULL SPEED"), desc: L("Todo va un 35% más rápido", "Everything is 35% faster"), icon: "⚡" },
+  { id: "meteoros", name: L("LLUVIA DE METEORITOS", "METEOR SHOWER"), desc: L("Caen meteoritos en todos los mundos", "Meteors fall in every world"), icon: "☄️" },
+  { id: "luna", name: L("GRAVEDAD LUNAR", "MOON GRAVITY"), desc: L("Saltás altísimo y caés despacito", "Jump super high and fall slowly"), icon: "🌙" },
+  { id: "craneos", name: L("CRÁNEOS Y FANTASMAS", "SKULLS AND GHOSTS"), desc: L("Hay cráneos para lanzar en todos los mundos", "Skulls to throw in every world"), icon: "💀" },
+  { id: "oro", name: L("MONEDAS DE ORO", "GOLD COINS"), desc: L("Cada moneda vale el triple de puntos", "Every coin is worth triple points"), icon: "🪙" },
 ];
 
 /** Fecha local "AAAA-MM-DD". */

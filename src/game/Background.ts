@@ -3,6 +3,7 @@ import { style } from "../ui/styles";
 import { Art } from "../art/ProceduralArt";
 import { WArt, drawBrick } from "../art/WorldArt";
 import { GROUND_Y, HEIGHT, WIDTH, rand } from "../config";
+import { L } from "../core/i18n";
 
 /** Un escenario: capas con parallax que se repiten cada WIDTH px. */
 class Scenery extends Container {
@@ -687,7 +688,7 @@ const THEME_FX: ThemeFx[] = [
   { emberColors: [0x76ff03, 0x00e676, 0xb2ff59], emberUp: true, streakRate: 0, groundTint: 0x90a4ae },
 ];
 
-export const LEVEL_NAMES = ["VALLE DE LOS DINOS", "DESIERTO AL ATARDECER", "OCÉANO PROFUNDO", "SELVA DE NOCHE", "VOLCÁN EN ERUPCIÓN", "PLANETA ALIENÍGENA", "MUNDO DE BLOQUES", "SANTA FE VICE CITY", "LABORATORIO SECRETO"];
+export const LEVEL_NAMES = [L("VALLE DE LOS DINOS", "DINO VALLEY"), L("DESIERTO AL ATARDECER", "SUNSET DESERT"), L("OCÉANO PROFUNDO", "DEEP OCEAN"), L("SELVA DE NOCHE", "NIGHT JUNGLE"), L("VOLCÁN EN ERUPCIÓN", "ERUPTING VOLCANO"), L("PLANETA ALIENÍGENA", "ALIEN PLANET"), L("MUNDO DE BLOQUES", "BLOCK WORLD"), "SANTA FE VICE CITY", L("LABORATORIO SECRETO", "SECRET LAB")];
 
 interface Ember {
   spr: Sprite;

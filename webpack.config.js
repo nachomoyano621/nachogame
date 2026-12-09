@@ -75,8 +75,14 @@ module.exports = (env, argv) => {
             }),
 
             // Make an index.html from the template
+            // Build para portales (npm run build:crazy): activa el SDK de CrazyGames
+            new webpack.DefinePlugin({
+                'process.env.PORTAL': JSON.stringify((env && env.portal) || ''),
+            }),
+
             new HtmlWebpackPlugin({
                 template: 'src/index.ejs',
+                templateParameters: { portal: (env && env.portal) || '' },
                 hash: true,
                 minify: false
             })

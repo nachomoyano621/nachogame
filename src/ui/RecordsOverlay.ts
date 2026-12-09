@@ -2,6 +2,7 @@ import { Container, Graphics, Rectangle, Sprite, Text } from "pixi.js";
 import { DIFFICULTIES, HEIGHT, WIDTH, WORLDS, getDifficulty } from "../config";
 import { Records, TOP_N } from "../core/Records";
 import { Online } from "../core/Online";
+import { L } from "../core/i18n";
 import { Sfx } from "../core/Sfx";
 import { Storage } from "../core/Storage";
 import { CharacterId, getCharacter } from "../game/characters";
@@ -93,13 +94,13 @@ export class RecordsOverlay extends Container {
     this.slotTexts.length = 0;
     this.slotBoxes.length = 0;
 
-    const title = new Text("¡ENTRASTE AL TOP 5!", style({ fontSize: 76, fill: ["#ffffff", "#ff8a80"], stroke: "#3e0000", strokeThickness: 12 }));
+    const title = new Text(L("¡ENTRASTE AL TOP 5!", "YOU MADE THE TOP 5!"), style({ fontSize: 76, fill: ["#ffffff", "#ff8a80"], stroke: "#3e0000", strokeThickness: 12 }));
     title.anchor.set(0.5);
     title.position.set(WIDTH / 2, 260);
-    const sub = new Text(`${stats.score} PUNTOS  ·  ${getDifficulty(stats.difficulty).name}`, style({ fontSize: 40, fill: "#ffd54f", strokeThickness: 7 }));
+    const sub = new Text(L(`${stats.score} PUNTOS  ·  ${getDifficulty(stats.difficulty).name}`, `${stats.score} POINTS  ·  ${getDifficulty(stats.difficulty).name}`), style({ fontSize: 40, fill: "#ffd54f", strokeThickness: 7 }));
     sub.anchor.set(0.5);
     sub.position.set(WIDTH / 2, 340);
-    const ask = new Text("PONÉ TUS INICIALES", style({ fontSize: 30, strokeThickness: 5 }));
+    const ask = new Text(L("PONÉ TUS INICIALES", "ENTER YOUR INITIALS"), style({ fontSize: 30, strokeThickness: 5 }));
     ask.anchor.set(0.5);
     ask.position.set(WIDTH / 2, 388);
     this.content.addChild(title, sub, ask);
@@ -135,10 +136,10 @@ export class RecordsOverlay extends Container {
       }
     });
 
-    const help = new Text(TOUCH ? "Tocá ▲ ▼ para cambiar cada letra" : "Escribí las letras (o ↑ ↓ para cambiar, ← → para moverte)", style({ fontSize: 26, strokeThickness: 5, fill: "#eceff1" }));
+    const help = new Text(TOUCH ? L("Tocá ▲ ▼ para cambiar cada letra", "Tap ▲ ▼ to change each letter") : L("Escribí las letras (o ↑ ↓ para cambiar, ← → para moverte)", "Type the letters (or ↑ ↓ to change, ← → to move)"), style({ fontSize: 26, strokeThickness: 5, fill: "#eceff1" }));
     help.anchor.set(0.5);
     help.position.set(WIDTH / 2, 790);
-    const ok = new TextButton("✔  GUARDAR (ENTER)", () => this.confirm(), { width: 520, color: 0x43a047 });
+    const ok = new TextButton(L("✔  GUARDAR (ENTER)", "✔  SAVE (ENTER)"), () => this.confirm(), { width: 520, color: 0x43a047 });
     ok.position.set(WIDTH / 2, 892);
     this.content.addChild(help, ok);
     this.refreshEntry();
@@ -221,7 +222,7 @@ export class RecordsOverlay extends Container {
 
     // pestañas: ranking de este dispositivo o el mundial
     if (Online.enabled) {
-      ([["local", "📱 ESTE CELU"], ["world", "🌎 MUNDIAL"]] as const).forEach(([src, label], k) => {
+      ([["local", L("📱 ESTE CELU", "📱 LOCAL")], ["world", L("🌎 MUNDIAL", "🌎 WORLD")]] as const).forEach(([src, label], k) => {
         const on = this.source === src;
         const b = new Graphics();
         b.lineStyle(4, on ? 0xffffff : 0x80d8ff, on ? 1 : 0.6);
@@ -279,7 +280,7 @@ export class RecordsOverlay extends Container {
         const name = new Text(e.name, style({ fontSize: 54, strokeThickness: 7, letterSpacing: 6 }));
         name.anchor.set(0, 0.5);
         name.position.set(-290, 0);
-        const where = new Text(e.won ? "¡GANÓ!" : e.world > WORLDS ? "LABORATORIO" : `MUNDO ${e.world}`, style({ fontSize: 26, fill: e.won ? "#69f0ae" : "#80d8ff", strokeThickness: 5 }));
+        const where = new Text(e.won ? L("¡GANÓ!", "WON!") : e.world > WORLDS ? L("LABORATORIO", "LABORATORY") : L(`MUNDO ${e.world}`, `WORLD ${e.world}`), style({ fontSize: 26, fill: e.won ? "#69f0ae" : "#80d8ff", strokeThickness: 5 }));
         where.anchor.set(0, 0.5);
         where.position.set(-60, 0);
         const score = new Text(`${e.score}`, style({ fontSize: 50, fill: "#ffeb3b", strokeThickness: 7 }));
@@ -295,9 +296,9 @@ export class RecordsOverlay extends Container {
       this.content.addChild(row);
     }
 
-    const ok = new TextButton("✔  LISTO (ENTER)", () => this.close(), { width: 440, height: 80, fontSize: 34, color: diff.color });
+    const ok = new TextButton(L("✔  LISTO (ENTER)", "✔  DONE (ENTER)"), () => this.close(), { width: 440, height: 80, fontSize: 34, color: diff.color });
     ok.position.set(WIDTH / 2, 915);
-    const note = new Text(world ? "Ranking de todos los que juegan Tomi Game (sólo se guardan las iniciales)" : this.o.switchable && !TOUCH ? "← → cambiar dificultad  ·  los récords quedan guardados en este navegador" : "Los récords quedan guardados en este navegador", style({ fontSize: 20, strokeThickness: 4, fill: "#bdbdbd" }));
+    const note = new Text(world ? L("Ranking de todos los que juegan Tomi Game (sólo se guardan las iniciales)", "Ranking of everyone who plays Tomi Game (only initials are saved)") : this.o.switchable && !TOUCH ? L("← → cambiar dificultad  ·  los récords quedan guardados en este navegador", "← → change difficulty  ·  records are saved in this browser") : L("Los récords quedan guardados en este navegador", "Records are saved in this browser"), style({ fontSize: 20, strokeThickness: 4, fill: "#bdbdbd" }));
     note.anchor.set(0.5);
     note.position.set(WIDTH / 2, 980);
     this.content.addChild(ok, note);
@@ -322,18 +323,18 @@ private worldList: { id: string; name: string; score: number; character: string;
   private loadWorld(): void {
     const req = ++this.worldReq;
     this.worldList = null;
-    this.worldStatus = "Cargando el ranking mundial…";
+    this.worldStatus = L("Cargando el ranking mundial…", "Loading world ranking…");
     Online.top("aventura", this.difficulty, TOP_N)
       .then((list) => {
         if (req !== this.worldReq || this.closed || this.destroyed) return;
         this.worldList = list.map((e) => ({ ...e, id: "", date: 0 }));
-        this.worldStatus = list.length ? "" : "Todavía nadie entró al ranking mundial. ¡Sé el primero!";
+        this.worldStatus = list.length ? "" : L("Todavía nadie entró al ranking mundial. ¡Sé el primero!", "Nobody is in the world ranking yet. Be the first!");
         if (this.source === "world" && this.mode === "table") this.buildTable();
       })
       .catch(() => {
         if (req !== this.worldReq || this.closed || this.destroyed) return;
         this.worldList = [];
-        this.worldStatus = "Sin conexión: probá de nuevo más tarde";
+        this.worldStatus = L("Sin conexión: probá de nuevo más tarde", "Offline: try again later");
         if (this.source === "world" && this.mode === "table") this.buildTable();
       });
   }
@@ -441,7 +442,7 @@ export class RecordGate {
       host.addChild(this.overlay);
     } else if (st.kind === "update") {
       const pos = Records.submit(stats, st.entry.name);
-      const toast = new Text(`🏆 ${st.entry.name}: puesto ${pos} del TOP ${TOP_N}`, style({ fontSize: 32, fill: "#ffd54f", strokeThickness: 6 }));
+      const toast = new Text(L(`🏆 ${st.entry.name}: puesto ${pos} del TOP ${TOP_N}`, `🏆 ${st.entry.name}: #${pos} in the TOP ${TOP_N}`), style({ fontSize: 32, fill: "#ffd54f", strokeThickness: 6 }));
       toast.anchor.set(0.5);
       toast.position.set(toastX, toastY);
       host.addChild(toast);

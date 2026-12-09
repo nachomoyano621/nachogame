@@ -18,6 +18,7 @@ import { Storage } from "../core/Storage";
 import { newRunId } from "../core/Records";
 import { Achievements } from "../core/Achievements";
 import { Online } from "../core/Online";
+import { Portal as PortalSdk } from "../core/Portal";
 import { Background, LEVEL_NAMES } from "../game/Background";
 import { AcidBall, Boss, BossConfig, BossCtx, FINAL_BOSS, SHOTS, WORLD_BOSSES } from "../game/Boss";
 import { BALL, Bullet, SHURIKEN, WeaponDef, WeaponId, getWeapon } from "../game/weapons";
@@ -32,6 +33,7 @@ import { Coin, POWER_LABEL, PowerKind, PowerUp, SkullPickup, ThrownSkull } from 
 import { WArt } from "../art/WorldArt";
 import { DEFAULT_MOVE, MoveKeys, Player } from "../game/Player";
 import { Tutorial } from "../game/Tutorial";
+import { L } from "../core/i18n";
 import { Ghost } from "../game/Ghost";
 import { HEAD, TrailDef, equippedHat, equippedTrail } from "../game/cosmetics";
 import { DEFAULT_OPTIONS, DailyRule, ENDLESS_WORLD_TIME, GameOptions, dailyRule, modeBestKey } from "../game/modes";
@@ -60,13 +62,13 @@ const X2_TIME = 9;
 const SHIELD_TIME = 14;
 
 const LEVEL_MESSAGES: Record<number, string> = {
-  2: "Escorpiones, buitres en picada y rocas rodantes",
-  3: "Cangrejos, medusas que pican y el MOSASAURIO",
-  4: "Murciélagos y serpientes en la oscuridad",
-  5: "Salamandras de fuego, bolas de lava y el REX",
-  6: "¡Aliens, OVNIs y lluvia de meteoritos!",
-  7: "Bloquecitos saltarines, helibloques y lluvia de ladrillos",
-  8: "Patinadores, flamencos, autos neón y dorados que saltan de la laguna",
+  2: L("Escorpiones, buitres en picada y rocas rodantes", "Scorpions, diving vultures and rolling rocks"),
+  3: L("Cangrejos, medusas que pican y el MOSASAURIO", "Crabs, stinging jellyfish and the MOSASAUR"),
+  4: L("Murciélagos y serpientes en la oscuridad", "Bats and snakes in the dark"),
+  5: L("Salamandras de fuego, bolas de lava y el REX", "Fire salamanders, lava balls and the REX"),
+  6: L("¡Aliens, OVNIs y lluvia de meteoritos!", "Aliens, UFOs and meteor showers!"),
+  7: L("Bloquecitos saltarines, helibloques y lluvia de ladrillos", "Bouncy blocks, heli-blocks and raining bricks"),
+  8: L("Patinadores, flamencos, autos neón y dorados que saltan de la laguna", "Skaters, flamingos, neon cars and golden fish leaping from the lagoon"),
 };
 
 /** Enemigos a los que el cráneo no les hace nada. */
@@ -225,6 +227,7 @@ export class GameScene extends Container implements IScene {
     const p2def = this.opts.p2Id ? getCharacter(this.opts.p2Id) : null;
     // estadística: empezó (o continuó) una partida
     Online.gameStarted();
+    PortalSdk.gameplayStart();
     // con dos jugadores las vidas son del equipo: las del que más tiene, +1
     this.startLives = Math.max(1, Math.min(MAX_LIVES, Math.max(def.lives, p2def?.lives ?? 0) + (p2def ? 1 : 0) + diff.extraLives));
     this.lives = this.startLives;
@@ -301,11 +304,11 @@ export class GameScene extends Container implements IScene {
       this.startAtWorld(this.opts.startWorld);
     } else {
       Storage.saveRun(null); // partida nueva: se descarta la que había para continuar
-      this.hud.showBanner(`MUNDO 1 · ${diff.name}`, LEVEL_NAMES[0], 2.4);
+      this.hud.showBanner(L(`MUNDO 1 · ${diff.name}`, `WORLD 1 · ${diff.name}`), LEVEL_NAMES[0], 2.4);
       if (GameScene.tutorialEnabled && !Storage.tutorialDone && !this.p2) {
         this.startTutorial();
       } else {
-        this.hud.showHint(`Juntá ${COINS_PER_WORLD} monedas: aparece el JEFE · vencelo y entrá al PORTAL`, 5);
+        this.hud.showHint(L(`Juntá ${COINS_PER_WORLD} monedas: aparece el JEFE · vencelo y entrá al PORTAL`, `Grab ${COINS_PER_WORLD} coins: the BOSS appears · beat it and enter the PORTAL`), 5);
       }
       AudioCtl.music(`world${this.level}`);
     }
@@ -323,7 +326,7 @@ export class GameScene extends Container implements IScene {
       this.level = WORLDS;
       this.hud.setLevel(WORLDS + 1);
       this.hud.setCoins(COINS_PER_WORLD, true);
-      this.hud.setBarMessage("¡DERROTÁ AL DINO-X!");
+      this.hud.setBarMessage(L("¡DERROTÁ AL DINO-X!", "DEFEAT DINO-X!"));
       this.startBoss(FINAL_BOSS);
       return;
     }
@@ -332,7 +335,7 @@ export class GameScene extends Container implements IScene {
     this.hud.setLevel(w);
     this.hud.setCoins(0, w === WORLDS);
     AudioCtl.music(`world${w}`);
-    this.hud.showBanner(`MUNDO ${w} · ${this.diff.name}`, `${LEVEL_NAMES[w - 1]} · ${LEVEL_MESSAGES[w] ?? ""}`, 2.6);
+    this.hud.showBanner(L(`MUNDO ${w} · ${this.diff.name}`, `WORLD ${w} · ${this.diff.name}`), `${LEVEL_NAMES[w - 1]} · ${LEVEL_MESSAGES[w] ?? ""}`, 2.6);
   }
 
   private setupEndless(): void {
@@ -341,16 +344,16 @@ export class GameScene extends Container implements IScene {
     if (this.rule?.id === "turbo") this.endlessMul = 1.35;
     if (this.rule?.id === "luna") this.player.gravMul = 0.55;
     if (this.rule?.id === "bazooka") this.setWeapon("bazooka");
-    const title = this.rule ? `DESAFÍO: ${this.rule.name}` : "MODO SIN FIN";
-    const sub = this.rule ? this.rule.desc : "Cada 40 s cambia el mundo y todo va más rápido. ¿Cuánto aguantás?";
+    const title = this.rule ? L(`DESAFÍO: ${this.rule.name}`, `CHALLENGE: ${this.rule.name}`) : L("MODO SIN FIN", "ENDLESS MODE");
+    const sub = this.rule ? this.rule.desc : L("Cada 40 s cambia el mundo y todo va más rápido. ¿Cuánto aguantás?", "Every 40 s the world changes and everything speeds up. How long can you last?");
     this.hud.showBanner(title, sub, 3);
     AudioCtl.music("world1");
     this.refreshEndlessBar();
   }
 
   private refreshEndlessBar(): void {
-    const label = this.rule ? `${this.rule.icon} ${this.rule.name}` : "SIN FIN";
-    this.hud.setEndless(this.totalCoins, this.endlessT / ENDLESS_WORLD_TIME, `${label} · próximo mundo en ${Math.ceil(this.endlessT)} s · x${this.endlessMul.toFixed(2)}`);
+    const label = this.rule ? `${this.rule.icon} ${this.rule.name}` : L("SIN FIN", "ENDLESS");
+    this.hud.setEndless(this.totalCoins, this.endlessT / ENDLESS_WORLD_TIME, L(`${label} · próximo mundo en ${Math.ceil(this.endlessT)} s · x${this.endlessMul.toFixed(2)}`, `${label} · next world in ${Math.ceil(this.endlessT)} s · x${this.endlessMul.toFixed(2)}`));
   }
 
   private updateEndless(dt: number): void {
@@ -364,7 +367,7 @@ export class GameScene extends Container implements IScene {
       this.bg.setTheme(this.level - 1, 0.6);
       this.hud.setLevel(this.level);
       AudioCtl.music(`world${this.level}`);
-      this.hud.showBanner(`¡MUNDO ${this.level}!`, `${LEVEL_NAMES[this.level - 1]} · ahora todo va x${this.endlessMul.toFixed(2)}`, 2.4);
+      this.hud.showBanner(L(`¡MUNDO ${this.level}!`, `WORLD ${this.level}!`), `${LEVEL_NAMES[this.level - 1]} · ${L("ahora todo va", "everything now at")} x${this.endlessMul.toFixed(2)}`, 2.4);
       Sfx.levelUp();
       this.confetti();
       this.addScore(250);
@@ -397,12 +400,12 @@ export class GameScene extends Container implements IScene {
     if (run.lab) {
       this.hud.setCoins(COINS_PER_WORLD, true);
       this.hud.setLevel(WORLDS + 1);
-      this.hud.setBarMessage("¡DERROTÁ AL DINO-X!");
+      this.hud.setBarMessage(L("¡DERROTÁ AL DINO-X!", "DEFEAT DINO-X!"));
       this.startBoss(FINAL_BOSS);
     } else {
       AudioCtl.music(`world${this.level}`);
-      this.hud.showBanner(`¡CONTINUAR! · MUNDO ${this.level}`, `${LEVEL_NAMES[this.level - 1]} · te quedan ${this.credits} fichas`, 2.6);
-      this.hud.showHint("Seguís SIN ARMA · tus monedas quedan para la armería del próximo portal", 4);
+      this.hud.showBanner(L(`¡CONTINUAR! · MUNDO ${this.level}`, `CONTINUE! · WORLD ${this.level}`), `${LEVEL_NAMES[this.level - 1]} · ${L(`te quedan ${this.credits} fichas`, `${this.credits} ${this.credits === 1 ? "token" : "tokens"} left`)}`, 2.6);
+      this.hud.showHint(L("Seguís SIN ARMA · tus monedas quedan para la armería del próximo portal", "You go on with NO WEAPON · your coins are saved for the shop at the next portal"), 4);
     }
   }
 
@@ -421,7 +424,7 @@ export class GameScene extends Container implements IScene {
         finished: () => {
           this.hideSkip();
           Storage.setTutorialDone(true);
-          this.hud.showBanner("¡LISTO!", `¡A jugar! Juntá ${COINS_PER_WORLD} monedas y vencé al jefe`, 2.2);
+          this.hud.showBanner(L("¡LISTO!", "READY!"), L(`¡A jugar! Juntá ${COINS_PER_WORLD} monedas y vencé al jefe`, `Let's play! Grab ${COINS_PER_WORLD} coins and beat the boss`), 2.2);
           this.enemyTimer = 1.5;
           this.coinTimer = 0.4;
         },
@@ -431,7 +434,7 @@ export class GameScene extends Container implements IScene {
     this.tutorial = tut;
     this.world.addChildAt(tut, this.world.getChildIndex(this.entities)); // detrás del jugador
     // botón para saltearlo (mouse o dedo); ENTER también sirve
-    this.skipBtn = new TextButton("⏭ SALTEAR TUTORIAL (ENTER)", () => this.skipTutorial(), { width: 470, height: 58, fontSize: 25, color: 0x546e7a });
+    this.skipBtn = new TextButton(L("⏭ SALTEAR TUTORIAL (ENTER)", "⏭ SKIP TUTORIAL (ENTER)"), () => this.skipTutorial(), { width: 470, height: 58, fontSize: 25, color: 0x546e7a });
     this.skipBtn.position.set(WIDTH / 2, 186);
     this.addChildAt(this.skipBtn, this.getChildIndex(this.hud) + 1);
   }
@@ -544,9 +547,15 @@ export class GameScene extends Container implements IScene {
     const paused = this.state === "paused";
     this.hud.setPaused(paused);
     AudioCtl.pauseMusic(paused);
+    if (paused) {
+      PortalSdk.gameplayStop();
+    } else {
+      PortalSdk.gameplayStart();
+    }
   }
 
   public onExit(): void {
+    PortalSdk.gameplayStop();
     Keyboard.down.off("key", this.onKeyDown, this);
     Keyboard.up.off("key", this.onKeyUp, this);
     window.removeEventListener("blur", this.onBlur);
@@ -861,7 +870,7 @@ export class GameScene extends Container implements IScene {
         }
         const falling = p.vy > 0 && p.prevY <= eb.top + 22;
         if (this.st(p).turboT > 0 && !BULLET_PASS.has(e.label)) {
-          this.shootDown(e, "¡TURBO!");
+          this.shootDown(e, L("¡TURBO!", "TURBO!"));
         } else if (e.stompable && falling) {
           this.stomp(e, p);
         } else {
@@ -998,10 +1007,10 @@ export class GameScene extends Container implements IScene {
         this.carrying = true;
         this.player.setCarry(WArt.skull);
         Sfx.power();
-        this.fx.floatText(sk.x, sk.y - 90, "¡CRÁNEO!", "#fff3e0", 38);
+        this.fx.floatText(sk.x, sk.y - 90, L("¡CRÁNEO!", "SKULL!"), "#fff3e0", 38);
         if (!this.skullHintShown) {
           this.skullHintShown = true;
-          this.hud.showHint(TOUCH ? "¡Agarraste un CRÁNEO!  Tocá 🔫 para lanzarlo: ¡salen FANTASMAS que atacan a los monstruos!" : "¡Agarraste un CRÁNEO!  Apretá F para lanzarlo: ¡salen FANTASMAS que atacan a los monstruos!", 4.5);
+          this.hud.showHint(TOUCH ? L("¡Agarraste un CRÁNEO!  Tocá 🔫 para lanzarlo: ¡salen FANTASMAS que atacan a los monstruos!", "You got a SKULL!  Tap 🔫 to throw it: GHOSTS come out and attack the monsters!") : L("¡Agarraste un CRÁNEO!  Apretá F para lanzarlo: ¡salen FANTASMAS que atacan a los monstruos!", "You got a SKULL!  Press F to throw it: GHOSTS come out and attack the monsters!"), 4.5);
         }
         sk.destroy();
         this.skulls.splice(i, 1);
@@ -1021,7 +1030,7 @@ export class GameScene extends Container implements IScene {
           continue;
         }
         if (HARD.has(e.label)) {
-          this.fx.floatText(e.x, e.y - 100, "¡TOC!", "#ffffff", 34);
+          this.fx.floatText(e.x, e.y - 100, L("¡TOC!", "BONK!"), "#ffffff", 34);
         } else {
           e.kill();
           this.stomps++;
@@ -1029,12 +1038,12 @@ export class GameScene extends Container implements IScene {
           this.addScore(pts);
           Sfx.stomp();
           this.shake(8, 0.15);
-          this.fx.floatText(e.x, e.y - 110, `¡CRANEAZO! +${Math.round(pts * this.diff.scoreMul)}`, "#fff3e0", 40);
+          this.fx.floatText(e.x, e.y - 110, `${L("¡CRANEAZO!", "SKULL SMASH!")} +${Math.round(pts * this.diff.scoreMul)}`, "#fff3e0", 40);
         }
         done = true;
       }
       if (this.boss && !done && intersects(hb, this.boss.bodyBox())) {
-        this.fx.floatText(sk.x, sk.y - 60, "¡TOC!", "#ffffff", 34);
+        this.fx.floatText(sk.x, sk.y - 60, L("¡TOC!", "BONK!"), "#ffffff", 34);
         done = true;
       }
       if (done) {
@@ -1060,7 +1069,7 @@ export class GameScene extends Container implements IScene {
     this.tutorial?.event("power");
     const dir = p.dir;
     const cy = p.y - p.def.height / 2;
-    this.fx.floatText(p.x, p.y - p.def.height - 50, "¡" + pw.name + "!", "#ffe57f", 40);
+    this.fx.floatText(p.x, p.y - p.def.height - 50, L("¡" + pw.name + "!", pw.name + "!"), "#ffe57f", 40);
     switch (pw.id) {
       case "grito": {
         Sfx.roar();
@@ -1073,7 +1082,7 @@ export class GameScene extends Container implements IScene {
           if (e.dead || BULLET_PASS.has(e.label)) continue;
           const hb = e.getHitbox();
           if (Math.hypot(hb.x + hb.width / 2 - p.x, hb.y + hb.height / 2 - cy) <= SHOUT_R) {
-            this.shootDown(e, "¡AAAH!");
+            this.shootDown(e, L("¡AAAH!", "AAAH!"));
           }
         }
         const boss = this.boss;
@@ -1179,11 +1188,11 @@ export class GameScene extends Container implements IScene {
           this.addScore(15);
           done = true;
         } else if (ARMORED.has(e.label)) {
-          this.fx.floatText(e.x, e.y - 100, "¡CLANK!", "#cfd8dc", 32);
+          this.fx.floatText(e.x, e.y - 100, L("¡CLANK!", "CLANK!"), "#cfd8dc", 32);
           this.fx.burst(b.x, b.y, { count: 5, colors: [0xffffff, 0xffeb3b], speed: 260, life: 0.25 });
           done = true;
         } else {
-          this.shootDown(e, "¡BANG!");
+          this.shootDown(e, L("¡BANG!", "BANG!"));
           b.pierceLeft--;
           done = b.pierceLeft <= 0;
         }
@@ -1222,7 +1231,7 @@ export class GameScene extends Container implements IScene {
     Sfx.boom();
     this.shake(16, 0.3);
     this.fx.burst(x, y, { count: 40, colors: [0xffffff, 0xffeb3b, 0xff9800, 0xff3d00, 0x424242], speed: 650, life: 0.7, gravity: 300 });
-    this.fx.floatText(x, y - 80, "¡KABOOM!", "#ff9100", 48);
+    this.fx.floatText(x, y - 80, L("¡KABOOM!", "KABOOM!"), "#ff9100", 48);
     let blasted = 0;
     for (const e of this.enemies) {
       if (e.dead || BULLET_PASS.has(e.label)) {
@@ -1232,7 +1241,7 @@ export class GameScene extends Container implements IScene {
       const ex = Math.max(hb.left, Math.min(x, hb.right));
       const ey = Math.max(hb.top, Math.min(y, hb.bottom));
       if (Math.hypot(ex - x, ey - y) <= BLAST_R) {
-        this.shootDown(e, "¡BOOM!");
+        this.shootDown(e, L("¡BOOM!", "BOOM!"));
         blasted++;
       }
     }
@@ -1254,7 +1263,7 @@ export class GameScene extends Container implements IScene {
   private chipBoss(boss: Boss, dmg: number, x: number, y: number): void {
     // mientras está golpeado (parpadeando) las balas no le hacen nada
     if (!boss.harmful && !boss.stunned) {
-      this.fx.floatText(x, y - 40, "¡TOC!", "#ffffff", 28);
+      this.fx.floatText(x, y - 40, L("¡TOC!", "BONK!"), "#ffffff", 28);
       return;
     }
     this.bossChip += dmg * this.diff.boss.dmg;
@@ -1275,7 +1284,7 @@ export class GameScene extends Container implements IScene {
       this.entities.addChild(g);
     }
     this.fx.burst(x, y, { count: 16, colors: [0xffffff, 0xb3e5fc, 0xe1f5fe], speed: 260, life: 0.6, gravity: -120, size: 1.1 });
-    this.fx.floatText(x, y - 90, "¡BUUU!", "#e1f5fe", 40);
+    this.fx.floatText(x, y - 90, L("¡BUUU!", "BOOO!"), "#e1f5fe", 40);
   }
 
   private updateGhosts(dt: number): void {
@@ -1300,7 +1309,7 @@ export class GameScene extends Container implements IScene {
         const gb = g.getHitbox();
         for (const e of this.enemies) {
           if (e.dead || BULLET_PASS.has(e.label) || ARMORED.has(e.label) || !intersects(gb, e.getHitbox())) continue;
-          this.shootDown(e, "¡BUUU!");
+          this.shootDown(e, L("¡BUUU!", "BOOO!"));
           g.charges--;
           if (g.charges <= 0) {
             done = true;
@@ -1391,7 +1400,7 @@ export class GameScene extends Container implements IScene {
     Sfx.stomp();
     this.shake(8, 0.15);
     this.fx.burst(e.x, e.y - 40, { count: 16, colors: [0xffffff, 0xffeb3b, 0xff7043], speed: 420, life: 0.55 });
-    this.fx.floatText(e.x, e.y - 110, `¡PLAF! +${Math.round(pts * this.diff.scoreMul)}`, "#ffffff", 38);
+    this.fx.floatText(e.x, e.y - 110, `${L("¡PLAF!", "SPLAT!")} +${Math.round(pts * this.diff.scoreMul)}`, "#ffffff", 38);
   }
 
   private hurtPlayer(fromX: number, pl: Player = this.player): void {
@@ -1407,7 +1416,7 @@ export class GameScene extends Container implements IScene {
       pl.makeInvulnerable(1);
       pl.vy = -650;
       pl.vx = fromX >= pl.x ? -650 : 650;
-      this.fx.floatText(px, py - 120, "¡CAELE ENCIMA!", "#ffe082", 40);
+      this.fx.floatText(px, py - 120, L("¡CAELE ENCIMA!", "LAND ON TOP!"), "#ffe082", 40);
       return;
     }
     if (pl.hasShield) {
@@ -1418,7 +1427,7 @@ export class GameScene extends Container implements IScene {
       this.shake(10, 0.2);
       this.hud.flash(0x40c4ff, 0.35);
       this.fx.burst(px, py, { count: 22, colors: [0x40c4ff, 0xffffff], speed: 520, life: 0.6, gravity: 200 });
-      this.fx.floatText(px, py - 120, "¡ESCUDO ROTO!", "#80d8ff", 38);
+      this.fx.floatText(px, py - 120, L("¡ESCUDO ROTO!", "SHIELD BROKEN!"), "#80d8ff", 38);
       return;
     }
     this.lives--;
@@ -1428,9 +1437,9 @@ export class GameScene extends Container implements IScene {
     this.shake(26, 0.45);
     this.hitStop = 0.12;
     this.fx.burst(px, py, { count: 24, colors: [0xff1744, 0xffffff, 0xffeb3b], speed: 520, life: 0.6 });
-    this.fx.floatText(px, py - 120, "-1 VIDA", "#ff5252", 52);
+    this.fx.floatText(px, py - 120, L("-1 VIDA", "-1 LIFE"), "#ff5252", 52);
     if (this.weapon && this.rule?.id !== "bazooka") {
-      this.fx.floatText(px, py - 190, `¡PERDISTE LA ${this.weapon.name}!`, "#ff8a80", 40);
+      this.fx.floatText(px, py - 190, L(`¡PERDISTE LA ${this.weapon.name}!`, `YOU LOST THE ${this.weapon.name}!`), "#ff8a80", 40);
       this.fx.burst(px, py, { count: 12, colors: [0x455a64, 0x90a4ae], speed: 400, life: 0.6, gravity: 900 });
       this.setWeapon(null);
     }
@@ -1454,7 +1463,7 @@ export class GameScene extends Container implements IScene {
     }
     AudioCtl.stopMusic();
     Sfx.die();
-    this.hud.showBanner("¡AUCH!", "", 1.8);
+    this.hud.showBanner(L("¡AUCH!", "OUCH!"), "", 1.8);
   }
 
   private collectCoin(c: Coin): void {
@@ -1489,7 +1498,7 @@ export class GameScene extends Container implements IScene {
 
     // Con 50 monedas aparece el JEFE de este mundo (al vencerlo se abre el portal)
     if (this.coinsCollected >= COINS_PER_WORLD && !this.portal && !this.boss && !this.worldBossBeaten) {
-      this.hud.setBarMessage("¡VENCÉ AL JEFE PARA ABRIR EL PORTAL!");
+      this.hud.setBarMessage(L("¡VENCÉ AL JEFE PARA ABRIR EL PORTAL!", "BEAT THE BOSS TO OPEN THE PORTAL!"));
       this.startBoss(WORLD_BOSSES[this.level - 1]);
     }
   }
@@ -1502,11 +1511,11 @@ export class GameScene extends Container implements IScene {
       return;
     }
     const toLab = this.level === WORLDS;
-    this.portal = new Portal(toLab ? "¡AL LABORATORIO!" : "PORTAL →");
+    this.portal = new Portal(toLab ? L("¡AL LABORATORIO!", "TO THE LAB!") : "PORTAL →");
     this.entities.addChild(this.portal);
     Sfx.portal();
-    this.hud.setBarMessage(toLab ? "¡PORTAL AL LABORATORIO ABIERTO! → entrá" : "¡PORTAL ABIERTO! → entrá");
-    this.hud.showHint(toLab ? `¡Completaste los ${WORLDS} mundos! Entrá al portal para enfrentar al jefe final` : "¡Se abrió el PORTAL! Entrá para viajar al siguiente mundo", 4);
+    this.hud.setBarMessage(toLab ? L("¡PORTAL AL LABORATORIO ABIERTO! → entrá", "LAB PORTAL OPEN! → go in") : L("¡PORTAL ABIERTO! → entrá", "PORTAL OPEN! → go in"));
+    this.hud.showHint(toLab ? L(`¡Completaste los ${WORLDS} mundos! Entrá al portal para enfrentar al jefe final`, `You cleared all ${WORLDS} worlds! Enter the portal to face the final boss`) : L("¡Se abrió el PORTAL! Entrá para viajar al siguiente mundo", "The PORTAL is open! Enter it to travel to the next world"), 4);
   }
 
   private updatePortal(dt: number, worldSpeed: number): void {
@@ -1535,7 +1544,7 @@ export class GameScene extends Container implements IScene {
     }
     Storage.saveRun(null);
     Sfx.win();
-    this.hud.showBanner("¡PRÁCTICA COMPLETA!", `Para pelear con el DINO-X pasá los ${WORLDS} mundos empezando en el MUNDO 1`, 4);
+    this.hud.showBanner(L("¡PRÁCTICA COMPLETA!", "PRACTICE COMPLETE!"), L(`Para pelear con el DINO-X pasá los ${WORLDS} mundos empezando en el MUNDO 1`, `To fight DINO-X, clear all ${WORLDS} worlds starting from WORLD 1`), 4);
     window.setTimeout(() => {
       if (!this.destroyed) {
         SceneManager.change(new StartScene());
@@ -1582,13 +1591,22 @@ export class GameScene extends Container implements IScene {
       b.destroy();
     }
     this.bullets = [];
-    this.openShop(this.level >= WORLDS ? "LABORATORIO" : `MUNDO ${this.level + 1}`, () => this.advanceWorld());
+    this.openShop(this.level >= WORLDS ? L("LABORATORIO", "LAB") : L(`MUNDO ${this.level + 1}`, `WORLD ${this.level + 1}`), () => this.advanceWorld());
   }
 
   /** ARMERÍA entre mundos: se gasta la billetera en un arma para la pantalla siguiente. */
   private openShop(next: string, then: () => void): void {
     this.state = "shop";
     this.afterShop = then;
+    // portal: entre mundos puede ir un aviso (CrazyGames decide si toca); después abre la armería
+    PortalSdk.midgameAd(() => {
+      if (!this.destroyed) {
+        this.showShop(next);
+      }
+    });
+  }
+
+  private showShop(next: string): void {
     this.shop = new Shop(
       this.wallet,
       this.weapon?.id ?? null,
@@ -1611,11 +1629,12 @@ export class GameScene extends Container implements IScene {
     this.shop = null;
     shop.destroy({ children: true });
     this.state = "playing";
+    PortalSdk.gameplayStart();
     this.fireCd = 0.3; // que el ENTER/F de la tienda no dispare
     this.player.makeInvulnerable(1.5);
     if (this.weapon && !this.gunHintShown) {
       this.gunHintShown = true;
-      this.hud.showHint(`¡Tenés ${this.weapon.name}!  ${this.p2 ? "J1 dispara con F · J2 con L" : "Apretá F (o X) para disparar"} · si perdés una vida, la perdés`, 4.5);
+      this.hud.showHint(L(`¡Tenés ${this.weapon.name}!  ${this.p2 ? "J1 dispara con F · J2 con L" : "Apretá F (o X) para disparar"} · si perdés una vida, la perdés`, `You got the ${this.weapon.name}!  ${this.p2 ? "P1 shoots with F · P2 with L" : "Press F (or X) to shoot"} · lose a life and you lose it`), 4.5);
     }
     const then = this.afterShop;
     this.afterShop = null;
@@ -1626,7 +1645,7 @@ export class GameScene extends Container implements IScene {
     if (this.level >= WORLDS) {
       Storage.reachWorld(WORLDS + 1);
       this.hud.setCoins(COINS_PER_WORLD, true);
-      this.hud.setBarMessage("¡DERROTÁ AL DINO-X!");
+      this.hud.setBarMessage(L("¡DERROTÁ AL DINO-X!", "DEFEAT DINO-X!"));
       this.hud.setLevel(WORLDS + 1);
       this.startBoss(FINAL_BOSS);
       return;
@@ -1638,7 +1657,7 @@ export class GameScene extends Container implements IScene {
     this.hud.setCoins(0, newLevel === WORLDS);
     this.bg.setTheme(newLevel - 1, 0.5);
     AudioCtl.music(`world${newLevel}`);
-    this.hud.showBanner(`¡MUNDO ${newLevel}!`, `${LEVEL_NAMES[newLevel - 1]} · ${LEVEL_MESSAGES[newLevel] ?? ""}`, 2.8);
+    this.hud.showBanner(L(`¡MUNDO ${newLevel}!`, `WORLD ${newLevel}!`), `${LEVEL_NAMES[newLevel - 1]} · ${LEVEL_MESSAGES[newLevel] ?? ""}`, 2.8);
     Sfx.levelUp();
     this.confetti();
   }
@@ -1648,7 +1667,7 @@ export class GameScene extends Container implements IScene {
     const hp = Math.max(2, Math.round(this.diff.bossHp * cfg.hpMul));
     this.boss = new Boss(cfg, hp, this.diff.boss);
     this.bossChip = 0;
-    this.boss.on("stunned", () => this.hud.showHint("¡ESTÁ MAREADO!  ¡SALTALE EN LA CABEZA!", 2.2));
+    this.boss.on("stunned", () => this.hud.showHint(L("¡ESTÁ MAREADO!  ¡SALTALE EN LA CABEZA!", "IT'S DIZZY!  JUMP ON ITS HEAD!"), 2.2));
     this.entities.addChildAt(this.boss, 0);
     this.hud.showBoss(cfg.name, cfg.color);
     AudioCtl.music(cfg.final ? "final" : "boss");
@@ -1657,13 +1676,13 @@ export class GameScene extends Container implements IScene {
       this.finalReached = true;
       this.bg.setTheme(LAB_THEME, 0.5);
       this.alarmT = 2.6;
-      this.hud.showBanner("¡ALERTA!", cfg.intro, 3);
+      this.hud.showBanner(L("¡ALERTA!", "ALERT!"), cfg.intro, 3);
     } else {
       Sfx.bossVoice(cfg.voice);
       this.shake(14, 0.5);
-      this.hud.showBanner("¡JEFE DEL MUNDO!", `${cfg.name} · ${cfg.intro}`, 3);
+      this.hud.showBanner(L("¡JEFE DEL MUNDO!", "WORLD BOSS!"), `${cfg.name} · ${cfg.intro}`, 3);
     }
-    this.hud.showHint("Esquivá sus ataques.  Cuando choque contra la pared y quede mareado, ¡saltale en la cabeza!", 6);
+    this.hud.showHint(L("Esquivá sus ataques.  Cuando choque contra la pared y quede mareado, ¡saltale en la cabeza!", "Dodge its attacks.  When it hits the wall and gets dizzy, jump on its head!"), 6);
     // los enemigos comunes huyen y las monedas que quedaban se convierten en chispas
     for (const e of this.enemies) {
       e.kill();
@@ -1692,7 +1711,7 @@ export class GameScene extends Container implements IScene {
     this.shake(18, 0.35);
     this.hitStop = 0.1;
     this.hud.setBossHp(boss.hp, boss.maxHp);
-    this.fx.floatText(boss.x, boss.y - 260, boss.hp > 0 ? "¡PUM!" : "¡K.O.!", "#ffeb3b", 64);
+    this.fx.floatText(boss.x, boss.y - 260, boss.hp > 0 ? L("¡PUM!", "POW!") : L("¡K.O.!", "K.O.!"), "#ffeb3b", 64);
     if (boss.hp <= 0) {
       this.bossesBeaten++;
       Achievements.add("bosses");
@@ -1714,11 +1733,11 @@ export class GameScene extends Container implements IScene {
         this.addScore(800);
         this.wallet += BOSS_BOUNTY;
         this.refreshArsenal();
-        this.fx.floatText(boss.x, boss.y - 340, `+${BOSS_BOUNTY} A LA BILLETERA`, "#ffeb3b", 44);
+        this.fx.floatText(boss.x, boss.y - 340, L(`+${BOSS_BOUNTY} A LA BILLETERA`, `+${BOSS_BOUNTY} TO WALLET`), "#ffeb3b", 44);
       }
-      this.hud.showBanner(`¡VENCISTE AL ${boss.cfg.final ? "DINO-X" : boss.cfg.name}!`, "", 2.4);
+      this.hud.showBanner(L(`¡VENCISTE AL ${boss.cfg.final ? "DINO-X" : boss.cfg.name}!`, `YOU BEAT ${boss.cfg.final ? "DINO-X" : boss.cfg.name}!`), "", 2.4);
     } else if (boss.enraged) {
-      this.hud.showHint("¡SE ENOJÓ!  Ahora es más rápido", 2);
+      this.hud.showHint(L("¡SE ENOJÓ!  Ahora es más rápido", "IT'S MAD!  Now it's faster"), 2);
     }
   }
 
@@ -1754,7 +1773,7 @@ export class GameScene extends Container implements IScene {
     }
     AudioCtl.stopMusic();
     Sfx.win();
-    this.hud.showBanner("¡GANASTE!", "¡Venciste al monstruo del laboratorio!", 2.4);
+    this.hud.showBanner(L("¡GANASTE!", "YOU WIN!"), L("¡Venciste al monstruo del laboratorio!", "You beat the lab monster!"), 2.4);
     this.addScore(this.lives * 200);
   }
 
@@ -1837,7 +1856,12 @@ export class GameScene extends Container implements IScene {
       void Online.submitScore(stats, Storage.lastName);
     }
     this.state = "done"; // congela hasta que se aplique el cambio de escena
-    SceneManager.change(won ? new WinScene(stats) : new FinalScene(stats));
+    PortalSdk.gameplayStop();
+    if (won) {
+      PortalSdk.happytime();
+    }
+    // portal: aviso al terminar la partida (si toca) y después la pantalla final
+    PortalSdk.midgameAd(() => SceneManager.change(won ? new WinScene(stats) : new FinalScene(stats)));
   }
 
   // ------------------------------------------------------------------ debug

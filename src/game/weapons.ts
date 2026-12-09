@@ -1,6 +1,7 @@
 import { Rectangle, Sprite, Texture } from "pixi.js";
 import { WpArt } from "../art/WeaponArt";
 import { GROUND_Y, WIDTH } from "../config";
+import { L } from "../core/i18n";
 
 export type WeaponId = "pistol" | "revolver" | "shotgun" | "smg" | "bazooka";
 
@@ -39,27 +40,27 @@ export interface WeaponDef {
 
 export const WEAPONS: WeaponDef[] = [
   {
-    id: "pistol", name: "PISTOLA", price: 15, desc: "Barata y confiable.",
+    id: "pistol", name: L("PISTOLA", "PISTOL"), price: 15, desc: L("Barata y confiable.", "Cheap and reliable."),
     cooldown: 0.32, speed: 1500, bossDmg: 0.15, pellets: 1, spread: 0, pierce: 1, explosive: false, life: 0.9,
     stats: { poder: 1, cadencia: 3 }, tex: () => WpArt.pistol, anchor: [12 / 70, 22 / 50], bullet: () => WpArt.bullet,
   },
   {
-    id: "revolver", name: "REVÓLVER", price: 30, desc: "Lento pero potente: atraviesa 2 monstruos.",
+    id: "revolver", name: L("REVÓLVER", "REVOLVER"), price: 30, desc: L("Lento pero potente: atraviesa 2 monstruos.", "Slow but powerful: pierces 2 monsters."),
     cooldown: 0.55, speed: 1900, bossDmg: 0.3, pellets: 1, spread: 0, pierce: 2, explosive: false, life: 1,
     stats: { poder: 3, cadencia: 2 }, tex: () => WpArt.revolver, anchor: [12 / 96, 22 / 50], bullet: () => WpArt.bullet,
   },
   {
-    id: "shotgun", name: "ESCOPETA", price: 45, desc: "3 perdigones en abanico, de cerca.",
+    id: "shotgun", name: L("ESCOPETA", "SHOTGUN"), price: 45, desc: L("3 perdigones en abanico, de cerca.", "3 pellets in a spread, up close."),
     cooldown: 0.7, speed: 1500, bossDmg: 0.15, pellets: 3, spread: 0.18, pierce: 1, explosive: false, life: 0.6,
     stats: { poder: 4, cadencia: 2 }, tex: () => WpArt.shotgun, anchor: [46 / 144, 20 / 40], bullet: () => WpArt.pellet,
   },
   {
-    id: "smg", name: "METRALLETA", price: 60, desc: "Ráfaga rapidísima. Mantené F apretada.",
+    id: "smg", name: L("METRALLETA", "MACHINE GUN"), price: 60, desc: L("Ráfaga rapidísima. Mantené F apretada.", "Super fast bursts. Hold F down."),
     cooldown: 0.09, speed: 1650, bossDmg: 0.06, pellets: 1, spread: 0.06, pierce: 1, explosive: false, life: 0.8,
     stats: { poder: 2, cadencia: 5 }, tex: () => WpArt.smg, anchor: [34 / 118, 24 / 58], bullet: () => WpArt.bullet,
   },
   {
-    id: "bazooka", name: "BAZOOKA", price: 90, desc: "Cohete explosivo: voltea hasta rocas y al Rex.",
+    id: "bazooka", name: "BAZOOKA", price: 90, desc: L("Cohete explosivo: voltea hasta rocas y al Rex.", "Explosive rocket: takes down even rocks and the Rex."),
     cooldown: 1.15, speed: 950, bossDmg: 0.6, pellets: 1, spread: 0, pierce: 1, explosive: true, life: 1.6,
     stats: { poder: 5, cadencia: 1 }, tex: () => WpArt.bazooka, anchor: [50 / 148, 40 / 68], bullet: () => WpArt.rocket,
   },

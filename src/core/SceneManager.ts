@@ -13,6 +13,8 @@ export class SceneManager {
   private static app: Application;
   private static current: IScene | null = null;
   private static pending: IScene | null = null;
+  /** Congela el juego entero (ej: mientras se ve un aviso del portal). */
+  public static frozen = false;
 
   public static init(app: Application): void {
     SceneManager.app = app;
@@ -23,7 +25,9 @@ export class SceneManager {
       }
       // Clamp para que un tab en segundo plano no genere saltos gigantes.
       const dt = Math.min(app.ticker.deltaMS, 50);
-      SceneManager.current?.update(dt);
+      if (!SceneManager.frozen) {
+        SceneManager.current?.update(dt);
+      }
     });
   }
 

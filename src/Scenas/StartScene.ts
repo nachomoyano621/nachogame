@@ -15,6 +15,7 @@ import { bank } from "../game/cosmetics";
 import { GameOptions } from "../game/modes";
 import { ACHIEVEMENTS, Achievements } from "../core/Achievements";
 import { style } from "../ui/styles";
+import { IS_ES, L } from "../core/i18n";
 import { TOUCH } from "../ui/touch";
 import { Keyboard } from "../utils/Keyboard";
 import { GameScene } from "./GameScene";
@@ -69,9 +70,9 @@ class CharacterCard extends Container {
     }
 
     const rows: [string, number][] = [
-      ["VELOCIDAD", def.stats.velocidad],
-      ["SALTO", def.stats.salto],
-      ["VIDAS", def.stats.vidas],
+      [L("VELOCIDAD", "SPEED"), def.stats.velocidad],
+      [L("SALTO", "JUMP"), def.stats.salto],
+      [L("VIDAS", "LIVES"), def.stats.vidas],
     ];
     rows.forEach(([label, value], i) => {
       const y = 100 + i * 46;
@@ -196,7 +197,7 @@ export class StartScene extends Container implements IScene {
     this.title.position.set(WIDTH / 2, 125);
     this.addChild(this.title);
 
-    const sub = new Text("ELEGÍ TU PERSONAJE", style({ fontSize: 44, strokeThickness: 7 }));
+    const sub = new Text(L("ELEGÍ TU PERSONAJE", "CHOOSE YOUR CHARACTER"), style({ fontSize: 44, strokeThickness: 7 }));
     sub.anchor.set(0.5);
     sub.position.set(WIDTH / 2, 244);
     this.addChild(sub);
@@ -208,10 +209,11 @@ export class StartScene extends Container implements IScene {
     const top = new TextButton("🏆 TOP 5 (T)", () => this.openRecords(), { width: 270, height: 60, fontSize: 26, color: 0xd32f2f });
     top.position.set(WIDTH - 165, 112);
     this.addChild(top);
-    const ach = new TextButton(`🏅 LOGROS ${Achievements.count}/${ACHIEVEMENTS.length} (L)`, () => this.openAchievements(), { width: 330, height: 60, fontSize: 24, color: 0xf9a825 });
+    // en inglés las palabras son más largas: letra un poco más chica y botón apenas más ancho
+    const ach = new TextButton(L(`🏅 LOGROS ${Achievements.count}/${ACHIEVEMENTS.length} (L)`, `🏅 ACHIEVEMENTS ${Achievements.count}/${ACHIEVEMENTS.length} (L)`), () => this.openAchievements(), { width: IS_ES ? 330 : 360, height: 60, fontSize: IS_ES ? 24 : 19, color: 0xf9a825 });
     ach.position.set(WIDTH - 195, 190);
     this.addChild(ach);
-    const ropa = new TextButton(`👕 ROPERO · 🪙${bank()} (R)`, () => this.openWardrobe(), { width: 330, height: 60, fontSize: 24, color: 0x8e24aa });
+    const ropa = new TextButton(L(`👕 ROPERO · 🪙${bank()} (R)`, `👕 WARDROBE · 🪙${bank()} (R)`), () => this.openWardrobe(), { width: 330, height: 60, fontSize: IS_ES ? 24 : 21, color: 0x8e24aa });
     ropa.position.set(190, 112);
     this.addChild(ropa);
 
@@ -224,7 +226,7 @@ export class StartScene extends Container implements IScene {
     });
 
     // selector de dificultad
-    const diffLabel = new Text(TOUCH ? "DIFICULTAD" : "DIFICULTAD (↑ ↓)", style({ fontSize: 24, strokeThickness: 5 }));
+    const diffLabel = new Text(TOUCH ? L("DIFICULTAD", "DIFFICULTY") : L("DIFICULTAD (↑ ↓)", "DIFFICULTY (↑ ↓)"), style({ fontSize: 24, strokeThickness: 5 }));
     diffLabel.anchor.set(1, 0.5);
     diffLabel.position.set(WIDTH / 2 - 400, 858);
     this.addChild(diffLabel);
@@ -245,14 +247,14 @@ export class StartScene extends Container implements IScene {
       this.addChild(b);
     });
 
-    const play = new TextButton("▶  JUGAR", () => this.start(), { width: 380, height: 74, fontSize: 40 });
+    const play = new TextButton(L("▶  JUGAR", "▶  PLAY"), () => this.start(), { width: 380, height: 74, fontSize: 40 });
     play.position.set(WIDTH / 2, 980);
     this.addChild(play);
 
     const help = new Text(
       TOUCH
-        ? "Tocá un personaje para elegirlo  ·  tocalo de nuevo o JUGAR para empezar  ·  Jugá con el celular acostado"
-        : "← → moverse  ·  ↑ / ESPACIO saltar (¡también en el aire!)  ·  ↓ caer rápido  ·  F disparar / cráneo  ·  E poder  ·  T récords  ·  L logros  ·  P pausa  ·  M sonido",
+        ? L("Tocá un personaje para elegirlo  ·  tocalo de nuevo o JUGAR para empezar  ·  Jugá con el celular acostado", "Tap a character to choose it  ·  tap it again or PLAY to start  ·  Play in landscape")
+        : L("← → moverse  ·  ↑ / ESPACIO saltar (¡también en el aire!)  ·  ↓ caer rápido  ·  F disparar / cráneo  ·  E poder  ·  T récords  ·  L logros  ·  P pausa  ·  M sonido", "← → move  ·  ↑ / SPACE jump (in the air too!)  ·  ↓ drop fast  ·  F shoot / skull  ·  E power  ·  T scores  ·  L achievements  ·  P pause  ·  M sound"),
       style({ fontSize: 22, strokeThickness: 4 }),
     );
     help.anchor.set(0.5);
@@ -364,7 +366,7 @@ export class StartScene extends Container implements IScene {
       b.scale.set(on ? 1.08 : 1);
     });
     const d = DIFFICULTIES[this.diffIdx];
-    this.bestText.text = `RÉCORD ${d.name}: ${Storage.bestFor(d.id)}`;
+    this.bestText.text = L(`RÉCORD ${d.name}: ${Storage.bestFor(d.id)}`, `BEST ${d.name}: ${Storage.bestFor(d.id)}`);
     if (sound) {
       Sfx.click();
     }
@@ -407,7 +409,7 @@ export class StartScene extends Container implements IScene {
   private showWorld(i: number): void {
     this.worldIdx = i % WORLDS;
     this.bg.setTheme(this.worldIdx, 1.2);
-    this.worldName.text = `MUNDO ${this.worldIdx + 1}: ${LEVEL_NAMES[this.worldIdx]}`;
+    this.worldName.text = L(`MUNDO ${this.worldIdx + 1}: ${LEVEL_NAMES[this.worldIdx]}`, `WORLD ${this.worldIdx + 1}: ${LEVEL_NAMES[this.worldIdx]}`);
   }
 
   public update(dtMS: number): void {

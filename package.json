@@ -4,6 +4,7 @@
     "start": "webpack serve --mode=development",
     "build": "run-s clean build-only",
     "build-only": "webpack --mode=production",
+    "build:crazy": "rimraf dist-crazygames && webpack --mode=production --env portal=crazygames --output-path dist-crazygames",
     "clean": "rimraf dist",
     "deploy": "npm run build && node -e \"require('fs').cpSync('dist','docs',{recursive:true})\""
   },

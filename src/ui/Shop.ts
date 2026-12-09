@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js";
 import { HEIGHT, WIDTH } from "../config";
+import { L } from "../core/i18n";
 import { Sfx } from "../core/Sfx";
 import { WEAPONS, WeaponDef, WeaponId } from "../game/weapons";
 import { Keyboard } from "../utils/Keyboard";
@@ -34,8 +35,8 @@ class WeaponCard extends Container {
     desc.y = -12;
     this.addChild(desc);
     const rows: [string, number][] = [
-      ["PODER", def.stats.poder],
-      ["CADENCIA", def.stats.cadencia],
+      [L("PODER", "POWER"), def.stats.poder],
+      [L("CADENCIA", "FIRE RATE"), def.stats.cadencia],
     ];
     rows.forEach(([label, v], i) => {
       const y = 70 + i * 34;
@@ -51,7 +52,7 @@ class WeaponCard extends Container {
       pips.position.set(10, y);
       this.addChild(l, pips);
     });
-    this.priceText = new Text(`${def.price} MONEDAS`, style({ fontSize: 30, fill: "#ffeb3b", strokeThickness: 6 }));
+    this.priceText = new Text(L(`${def.price} MONEDAS`, `${def.price} COINS`), style({ fontSize: 30, fill: "#ffeb3b", strokeThickness: 6 }));
     this.priceText.anchor.set(0.5);
     this.priceText.y = 150;
     this.addChild(this.priceText);
@@ -74,7 +75,7 @@ class WeaponCard extends Container {
     g.endFill();
     this.alpha = canBuy || equipped ? 1 : 0.55;
     this.priceText.style.fill = canBuy ? "#ffeb3b" : "#ff5252";
-    this.status.text = equipped ? "✓ EQUIPADA" : canBuy ? (TOUCH ? "TOCÁ PARA COMPRAR" : selected ? "ENTER: COMPRAR" : "") : "TE FALTAN MONEDAS";
+    this.status.text = equipped ? L("✓ EQUIPADA", "✓ EQUIPPED") : canBuy ? (TOUCH ? L("TOCÁ PARA COMPRAR", "TAP TO BUY") : selected ? L("ENTER: COMPRAR", "ENTER: BUY") : "") : L("TE FALTAN MONEDAS", "NOT ENOUGH COINS");
     this.status.style.fill = equipped ? "#69f0ae" : canBuy ? "#ffffff" : "#ff8a80";
     this.scale.set(selected ? 1.05 : 1);
   }
@@ -116,7 +117,7 @@ export class Shop extends Container {
     this.addChild(dim);
     dim.interactive = true; // que los clics no pasen al juego
 
-    const title = new Text("ARMERÍA", style({ fontSize: 96, fill: ["#ffffff", "#ff8a80"], stroke: "#000000", strokeThickness: 12 }));
+    const title = new Text(L("ARMERÍA", "ARMORY"), style({ fontSize: 96, fill: ["#ffffff", "#ff8a80"], stroke: "#000000", strokeThickness: 12 }));
     title.anchor.set(0.5);
     title.position.set(WIDTH / 2, 170);
     this.addChild(title);
@@ -141,11 +142,11 @@ export class Shop extends Container {
     this.msg.position.set(WIDTH / 2, 818);
     this.addChild(this.msg);
 
-    this.cont = new TextButton(`SEGUIR → ${nextName}`, () => this.close(), { width: 640, height: 84, fontSize: 36, color: 0x43a047 });
+    this.cont = new TextButton(L(`SEGUIR → ${nextName}`, `CONTINUE → ${nextName}`), () => this.close(), { width: 640, height: 84, fontSize: 36, color: 0x43a047 });
     this.cont.position.set(WIDTH / 2, 905);
     this.addChild(this.cont);
 
-    const help = new Text((TOUCH ? "Tocá un arma para comprarla  ·  " : "← → elegir  ·  ENTER comprar  ·  ESC seguir  ·  ") + "Si perdés una vida, perdés el arma. Las monedas que no gastes se guardan.", style({ fontSize: 22, strokeThickness: 4 }));
+    const help = new Text((TOUCH ? L("Tocá un arma para comprarla  ·  ", "Tap a weapon to buy it  ·  ") : L("← → elegir  ·  ENTER comprar  ·  ESC seguir  ·  ", "← → choose  ·  ENTER buy  ·  ESC continue  ·  ")) + L("Si perdés una vida, perdés el arma. Las monedas que no gastes se guardan.", "Lose a life and you lose the weapon. Unspent coins are saved."), style({ fontSize: 22, strokeThickness: 4 }));
     help.anchor.set(0.5);
     help.position.set(WIDTH / 2, 1010);
     this.addChild(help);
@@ -182,16 +183,17 @@ export class Shop extends Container {
     const def = id ? WEAPONS.find((w) => w.id === id) : WEAPONS[this.selected];
     if (!def) return;
     if (this.owned === def.id) {
-      this.say(`Ya tenés la ${def.name}`, "#69f0ae");
+      this.say(L(`Ya tenés la ${def.name}`, `You already have the ${def.name}`), "#69f0ae");
     } else if (this.wallet < def.price) {
-      this.say(`Te faltan ${def.price - this.wallet} monedas para la ${def.name}`, "#ff8a80");
+      const missing = def.price - this.wallet;
+      this.say(L(`Te faltan ${missing} monedas para la ${def.name}`, `You need ${missing} more coin${missing === 1 ? "" : "s"} for the ${def.name}`), "#ff8a80");
       Sfx.hurt();
     } else {
       this.wallet -= def.price;
       this.owned = def.id;
       this.onBuy(def.id);
       Sfx.power();
-      this.say(`¡Compraste la ${def.name}! Te quedan ${this.wallet} monedas`, "#69f0ae");
+      this.say(L(`¡Compraste la ${def.name}! Te quedan ${this.wallet} monedas`, `You bought the ${def.name}! ${this.wallet} coin${this.wallet === 1 ? "" : "s"} left`), "#69f0ae");
       this.selected = WEAPONS.length; // pasa a "SEGUIR"
     }
     this.refresh();
@@ -204,7 +206,7 @@ export class Shop extends Container {
   }
 
   private refresh(): void {
-    this.walletText.text = `BILLETERA: ${this.wallet} MONEDAS`;
+    this.walletText.text = L(`BILLETERA: ${this.wallet} MONEDAS`, `WALLET: ${this.wallet} COINS`);
     this.cards.forEach((c, i) => {
       c.refresh(i === this.selected, this.wallet, this.owned);
       c.y = 560;

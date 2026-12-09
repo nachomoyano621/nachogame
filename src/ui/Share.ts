@@ -1,10 +1,12 @@
 import { AnimatedSprite, Container, Graphics, Rectangle, Text } from "pixi.js";
 import { WORLDS, getDifficulty } from "../config";
+import { L } from "../core/i18n";
 import { SceneManager } from "../core/SceneManager";
 import { getCharacter, scaleFor } from "../game/characters";
 import { GameStats } from "../game/types";
 import { style } from "./styles";
 import { TextButton } from "./Button";
+import { Portal } from "../core/Portal";
 
 const W = 1080;
 const H = 1080;
@@ -36,7 +38,7 @@ function buildCard(stats: GameStats): Container {
   c.addChild(title);
 
   const won = stats.bossDefeated;
-  const head = new Text(won ? "¡GANÉ!" : "MI RÉCORD", style({ fontSize: 70, fill: won ? "#69f0ae" : "#ffd54f", strokeThickness: 10 }));
+  const head = new Text(won ? L("¡GANÉ!", "I WON!") : L("MI RÉCORD", "MY RECORD"), style({ fontSize: 70, fill: won ? "#69f0ae" : "#ffd54f", strokeThickness: 10 }));
   head.anchor.set(0.5);
   head.position.set(W / 2, 310);
   c.addChild(head);
@@ -53,13 +55,13 @@ function buildCard(stats: GameStats): Container {
   score.anchor.set(0.5);
   score.position.set(W / 2, 735);
   c.addChild(score);
-  const pts = new Text("PUNTOS", style({ fontSize: 44, strokeThickness: 7 }));
+  const pts = new Text(L("PUNTOS", "POINTS"), style({ fontSize: 44, strokeThickness: 7 }));
   pts.anchor.set(0.5);
   pts.position.set(W / 2, 830);
   c.addChild(pts);
 
-  const where = won ? "¡Vencí al DINO-X!" : stats.reachedBoss ? "Llegué al LABORATORIO" : `Llegué al MUNDO ${stats.level} de ${WORLDS}`;
-  const sub = new Text(`${def.name} · ${getDifficulty(stats.difficulty).name}\n${where} · Jefes: ${stats.bosses}`, style({ fontSize: 38, fill: "#eceff1", strokeThickness: 6, align: "center" }));
+  const where = won ? L("¡Vencí al DINO-X!", "I beat DINO-X!") : stats.reachedBoss ? L("Llegué al LABORATORIO", "I reached the LABORATORY") : L(`Llegué al MUNDO ${stats.level} de ${WORLDS}`, `I reached WORLD ${stats.level} of ${WORLDS}`);
+  const sub = new Text(L(`${def.name} · ${getDifficulty(stats.difficulty).name}\n${where} · Jefes: ${stats.bosses}`, `${def.name} · ${getDifficulty(stats.difficulty).name}\n${where} · Bosses: ${stats.bosses}`), style({ fontSize: 38, fill: "#eceff1", strokeThickness: 6, align: "center" }));
   sub.anchor.set(0.5);
   sub.position.set(W / 2, 915);
   c.addChild(sub);
@@ -81,8 +83,8 @@ export function shareText(stats: GameStats): string {
   const url = `${location.origin}${location.pathname}`;
   const diff = getDifficulty(stats.difficulty).name;
   return stats.bossDefeated
-    ? `¡Gané Tomi Game en ${diff} con ${stats.score} puntos! ¿Me superás? ${url}`
-    : `¡Hice ${stats.score} puntos en Tomi Game (${diff})! ¿Me superás? ${url}`;
+    ? L(`¡Gané Tomi Game en ${diff} con ${stats.score} puntos! ¿Me superás? ${url}`, `I beat Tomi Game on ${diff} with ${stats.score} points! Can you beat me? ${url}`)
+    : L(`¡Hice ${stats.score} puntos en Tomi Game (${diff})! ¿Me superás? ${url}`, `I scored ${stats.score} points in Tomi Game (${diff})! Can you beat me? ${url}`);
 }
 
 /**
@@ -128,6 +130,10 @@ export function shareCardDataUrl(stats: GameStats): string {
 
 /** Botón "COMPARTIR" con su aviso: lo usan la pantalla de Game Over y la de victoria. */
 export function makeShareButton(host: Container, stats: GameStats, x: number, y: number): () => void {
+  // en los portales no se comparten links propios (lo prohíben)
+  if (Portal.embedded) {
+    return () => undefined;
+  }
   const toast = new Text("", style({ fontSize: 26, fill: "#b9f6ca", strokeThickness: 5 }));
   toast.anchor.set(1, 0);
   toast.position.set(x + 160, y + 40);
@@ -137,10 +143,10 @@ export function makeShareButton(host: Container, stats: GameStats, x: number, y:
     busy = true;
     void shareRecord(stats).then((how) => {
       busy = false;
-      toast.text = how === "whatsapp" ? "Imagen guardada · se abrió WhatsApp" : how === "shared" ? "¡Compartido!" : "";
+      toast.text = how === "whatsapp" ? L("Imagen guardada · se abrió WhatsApp", "Image saved · WhatsApp opened") : how === "shared" ? L("¡Compartido!", "Shared!") : "";
     });
   };
-  const btn = new TextButton("📤 COMPARTIR (S)", run, { width: 320, height: 64, fontSize: 26, color: 0x25d366 });
+  const btn = new TextButton(L("📤 COMPARTIR (S)", "📤 SHARE (S)"), run, { width: 320, height: 64, fontSize: 26, color: 0x25d366 });
   btn.position.set(x, y);
   host.addChild(btn, toast);
   return run;

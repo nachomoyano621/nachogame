@@ -11,6 +11,7 @@ import { RecordGate } from "../ui/RecordsOverlay";
 import { makeShareButton } from "../ui/Share";
 import { StatsPanel } from "../ui/StatsPanel";
 import { style } from "../ui/styles";
+import { L } from "../core/i18n";
 import { Keyboard } from "../utils/Keyboard";
 import { GameScene } from "./GameScene";
 import { StartScene } from "./StartScene";
@@ -114,12 +115,12 @@ export class WinScene extends Container implements IScene {
 
     // título con brillo que lo recorre
     const titleStyle = style({ fontSize: 170, fill: ["#fff59d", "#ffd600", "#ff8f00"], stroke: "#4a1500", strokeThickness: 16, dropShadow: true, dropShadowDistance: 8, dropShadowAlpha: 0.5 });
-    this.title = new Text("¡GANASTE!", titleStyle);
+    this.title = new Text(L("¡GANASTE!", "YOU WIN!"), titleStyle);
     this.title.anchor.set(0.5);
     this.title.position.set(WIDTH / 2, 130);
     this.addChild(this.title);
     // brillo que recorre el título (la máscara es una COPIA del texto: un objeto usado como máscara no se dibuja)
-    this.titleMask = new Text("¡GANASTE!", titleStyle);
+    this.titleMask = new Text(L("¡GANASTE!", "YOU WIN!"), titleStyle);
     this.titleMask.anchor.set(0.5);
     this.titleMask.position.set(WIDTH / 2, 130);
     this.addChild(this.titleMask);
@@ -129,7 +130,9 @@ export class WinScene extends Container implements IScene {
     this.shine.mask = this.titleMask;
     this.addChild(this.shine);
 
-    const subText = stats.bossDefeated ? `¡Salvaste los ${WORLDS} mundos y venciste al DINO-X!` : "¡Completaste la aventura!";
+    const subText = stats.bossDefeated
+      ? L(`¡Salvaste los ${WORLDS} mundos y venciste al DINO-X!`, `You saved all ${WORLDS} worlds and beat DINO-X!`)
+      : L("¡Completaste la aventura!", "You completed the adventure!");
     const sub = new Text(`${subText}  ·  ${getDifficulty(stats.difficulty).name}`, style({ fontSize: 40, fill: "#e1f5fe", strokeThickness: 7 }));
     sub.anchor.set(0.5);
     sub.position.set(WIDTH / 2, 250);
@@ -139,9 +142,9 @@ export class WinScene extends Container implements IScene {
     this.panel.position.set(1390, 540);
     this.addChild(this.panel);
 
-    const retry = new TextButton("↻  OTRA VEZ (ENTER)", () => this.retry(), { width: 520, color: 0x43a047 });
+    const retry = new TextButton(L("↻  OTRA VEZ (ENTER)", "↻  REPLAY (ENTER)"), () => this.retry(), { width: 520, color: 0x43a047 });
     retry.position.set(1390, 810);
-    const menu = new TextButton("☰  MENÚ (ESC)", () => this.menu(), { width: 520, color: 0x29b6f6 });
+    const menu = new TextButton(L("☰  MENÚ (ESC)", "☰  MENU (ESC)"), () => this.menu(), { width: 520, color: 0x29b6f6 });
     menu.position.set(1390, 930);
     this.addChild(retry, menu);
 
@@ -161,7 +164,7 @@ export class WinScene extends Container implements IScene {
       icon.animationSpeed = 0.25;
       icon.play();
       this.unlockIcon = icon;
-      const txt = new Text(`🔓 ¡DESBLOQUEASTE A ${stats.unlocked}!  Elegilo en el menú`, style({ fontSize: 38, fill: ["#ffffff", "#ff8a80"], strokeThickness: 7 }));
+      const txt = new Text(L(`🔓 ¡DESBLOQUEASTE A ${stats.unlocked}!  Elegilo en el menú`, `🔓 YOU UNLOCKED ${stats.unlocked}!  Pick it in the menu`), style({ fontSize: 38, fill: ["#ffffff", "#ff8a80"], strokeThickness: 7 }));
       txt.anchor.set(0.5);
       txt.position.set(WIDTH / 2 + 30, 1032);
       this.unlockText = txt;
@@ -224,7 +227,7 @@ export class WinScene extends Container implements IScene {
     const slot = 104;
     const x0 = 70;
     const y0 = 840;
-    const label = new Text(`JEFES VENCIDOS: ${beaten}/${all.length}`, style({ fontSize: 30, fill: "#ffd54f", strokeThickness: 6 }));
+    const label = new Text(L(`JEFES VENCIDOS: ${beaten}/${all.length}`, `BOSSES BEATEN: ${beaten}/${all.length}`), style({ fontSize: 30, fill: "#ffd54f", strokeThickness: 6 }));
     label.position.set(x0, y0 - 46);
     this.addChild(label);
     all.forEach((cfg, i) => {

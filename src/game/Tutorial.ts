@@ -1,5 +1,6 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { GROUND_Y, WIDTH } from "../config";
+import { L } from "../core/i18n";
 import { Sfx } from "../core/Sfx";
 import { style } from "../ui/styles";
 
@@ -20,12 +21,12 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  { icon: "⬅ ➡", title: "MOVETE", key: "Flechas o A / D", touch: "Botones ◀ ▶", done: "move" },
-  { icon: "⬆", title: "SALTÁ", key: "ESPACIO o flecha ↑", touch: "Botón ▲", done: "jump" },
-  { icon: "⬆⬆", title: "¡DOBLE SALTO!", key: "Saltá otra vez en el aire", touch: "Tocá ▲ otra vez en el aire", done: "airJump" },
-  { icon: "👟", title: "¡APLASTALO!", key: "Caele ENCIMA a este dino", touch: "Caele ENCIMA a este dino", done: "stomp", start: "dino" },
-  { icon: "🪙", title: "JUNTÁ MONEDAS", key: "Con 50 aparece el JEFE · vencelo y se abre el PORTAL", touch: "Con 50 aparece el JEFE · vencelo y se abre el PORTAL", done: "coin", times: 5, start: "coins" },
-  { icon: "⚡", title: "PODER ESPECIAL", key: "Apretá E", touch: "Botón ⚡", done: "power", auto: 7 },
+  { icon: "⬅ ➡", title: L("MOVETE", "MOVE"), key: L("Flechas o A / D", "Arrows or A / D"), touch: L("Botones ◀ ▶", "◀ ▶ buttons"), done: "move" },
+  { icon: "⬆", title: L("SALTÁ", "JUMP"), key: L("ESPACIO o flecha ↑", "SPACE or ↑ arrow"), touch: L("Botón ▲", "▲ button"), done: "jump" },
+  { icon: "⬆⬆", title: L("¡DOBLE SALTO!", "DOUBLE JUMP!"), key: L("Saltá otra vez en el aire", "Jump again in mid-air"), touch: L("Tocá ▲ otra vez en el aire", "Tap ▲ again in mid-air"), done: "airJump" },
+  { icon: "👟", title: L("¡APLASTALO!", "STOMP IT!"), key: L("Caele ENCIMA a este dino", "Land ON TOP of this dino"), touch: L("Caele ENCIMA a este dino", "Land ON TOP of this dino"), done: "stomp", start: "dino" },
+  { icon: "🪙", title: L("JUNTÁ MONEDAS", "GRAB COINS"), key: L("Con 50 aparece el JEFE · vencelo y se abre el PORTAL", "At 50 the BOSS appears · beat it to open the PORTAL"), touch: L("Con 50 aparece el JEFE · vencelo y se abre el PORTAL", "At 50 the BOSS appears · beat it to open the PORTAL"), done: "coin", times: 5, start: "coins" },
+  { icon: "⚡", title: L("PODER ESPECIAL", "SPECIAL POWER"), key: L("Apretá E", "Press E"), touch: L("Botón ⚡", "⚡ button"), done: "power", auto: 7 },
 ];
 
 const PARK_X = 1180;

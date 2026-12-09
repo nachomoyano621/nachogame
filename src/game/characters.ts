@@ -1,5 +1,6 @@
 import { Texture } from "pixi.js";
 import { Art } from "../art/ProceduralArt";
+import { L } from "../core/i18n";
 
 export type CharacterId = "vikingo" | "ninja" | "robot" | "astro" | "rojinegro";
 
@@ -43,9 +44,9 @@ export interface CharacterDef {
 export const CHARACTERS: CharacterDef[] = [
   {
     id: "vikingo",
-    name: "TOMI EL VIKINGO",
-    power: { id: "grito", name: "GRITO VIKINGO", cooldown: 12 },
-    desc: "El clásico. Equilibrado, doble salto y 3 vidas.",
+    name: L("TOMI EL VIKINGO", "TOMI THE VIKING"),
+    power: { id: "grito", name: L("GRITO VIKINGO", "VIKING ROAR"), cooldown: 12 },
+    desc: L("El clásico. Equilibrado, doble salto y 3 vidas.", "The classic. Balanced, double jump and 3 lives."),
     speed: 420,
     jump: 1050,
     maxJumps: 2,
@@ -61,8 +62,8 @@ export const CHARACTERS: CharacterDef[] = [
   {
     id: "ninja",
     name: "NACHO NINJA",
-    power: { id: "estrellas", name: "ESTRELLAS NINJA", cooldown: 3.5 },
-    desc: "Rapidísimo y con TRIPLE salto. Pero sólo 2 vidas.",
+    power: { id: "estrellas", name: L("ESTRELLAS NINJA", "NINJA STARS"), cooldown: 3.5 },
+    desc: L("Rapidísimo y con TRIPLE salto. Pero sólo 2 vidas.", "Super fast with a TRIPLE jump. But only 2 lives."),
     speed: 540,
     jump: 1000,
     maxJumps: 3,
@@ -78,8 +79,8 @@ export const CHARACTERS: CharacterDef[] = [
   {
     id: "robot",
     name: "ROBO-TOMI",
-    power: { id: "escudo", name: "ESCUDO RÁPIDO", cooldown: 16 },
-    desc: "Lento pero blindado: 4 vidas y arranca con escudo.",
+    power: { id: "escudo", name: L("ESCUDO RÁPIDO", "QUICK SHIELD"), cooldown: 16 },
+    desc: L("Lento pero blindado: 4 vidas y arranca con escudo.", "Slow but armored: 4 lives and starts with a shield."),
     speed: 350,
     jump: 980,
     maxJumps: 2,
@@ -94,9 +95,9 @@ export const CHARACTERS: CharacterDef[] = [
   },
   {
     id: "astro",
-    name: "CAPITÁN ASTRO",
+    name: L("CAPITÁN ASTRO", "CAPTAIN ASTRO"),
     power: { id: "turbo", name: "TURBO", cooldown: 12 },
-    desc: "Mantené el salto en el aire para PLANEAR con su mochila cohete.",
+    desc: L("Mantené el salto en el aire para PLANEAR con su mochila cohete.", "Hold jump in the air to GLIDE with his jetpack."),
     speed: 420,
     jump: 1040,
     maxJumps: 2,
@@ -112,9 +113,9 @@ export const CHARACTERS: CharacterDef[] = [
   },
   {
     id: "rojinegro",
-    name: "TOMI ROJINEGRO",
-    power: { id: "pelotazo", name: "PELOTAZO", cooldown: 5 },
-    desc: "El premio por vencer al DINO-X: rápido, salta alto y tiene 4 vidas.",
+    name: L("TOMI ROJINEGRO", "TOMI RED-BLACK"),
+    power: { id: "pelotazo", name: L("PELOTAZO", "POWER KICK"), cooldown: 5 },
+    desc: L("El premio por vencer al DINO-X: rápido, salta alto y tiene 4 vidas.", "The reward for beating DINO-X: fast, jumps high and has 4 lives."),
     speed: 480,
     jump: 1090,
     maxJumps: 2,
@@ -126,7 +127,7 @@ export const CHARACTERS: CharacterDef[] = [
     accent: 0xff1744,
     stats: { velocidad: 4, salto: 4, vidas: 4 },
     frames: () => Art.rojinegro,
-    unlock: "Ganale al DINO-X para desbloquearlo",
+    unlock: L("Ganale al DINO-X para desbloquearlo", "Beat DINO-X to unlock him"),
   },
 ];
 

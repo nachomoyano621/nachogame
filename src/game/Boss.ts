@@ -3,6 +3,7 @@ import { Art } from "../art/ProceduralArt";
 import { WArt } from "../art/WorldArt";
 import { BossTuning, GROUND_Y, WIDTH, rand } from "../config";
 import { Sfx } from "../core/Sfx";
+import { L } from "../core/i18n";
 import { style } from "../ui/styles";
 import { Enemy, EnemyCtx } from "./enemies";
 import { BOSS_BABIES } from "./worldEnemies";
@@ -133,20 +134,20 @@ export interface BossConfig {
 
 /** Jefes de cada mundo (índice = mundo - 1) y el jefe final. */
 export const WORLD_BOSSES: BossConfig[] = [
-  { name: "REY DINO PATINADOR", voice: "rey", intro: "¡El rey del valle quiere sus monedas!", frames: () => [Texture.from("dino1"), Texture.from("dino2")], facesRight: true, scale: 1.75, hpMul: 0.5, color: 0xffd600, shot: SHOTS.rock, anim: 0.12 },
-  { name: "ESCORPIÓN GIGANTE", voice: "escorpion", intro: "¡Cuidado con sus aguijones!", frames: () => WArt.scorpion, facesRight: false, scale: 2.7, hpMul: 0.5, color: 0xe040fb, shot: SHOTS.stinger, hue: -25, anim: 0.12 },
-  { name: "CANGREJO GIGANTE", voice: "cangrejo", intro: "¡Tira burbujas y pellizca fuerte!", frames: () => WArt.crab, facesRight: false, scale: 3, hpMul: 0.5, color: 0x4fc3f7, shot: SHOTS.bubble, anim: 0.15 },
-  { name: "SERPIENTE GIGANTE", voice: "serpiente", intro: "¡Escupe veneno! No te quedes quieto", frames: () => WArt.snake, facesRight: false, scale: 3.1, hpMul: 0.5, color: 0x76ff03, shot: SHOTS.venom, anim: 0.1 },
-  { name: "SALAMANDRA DE MAGMA", voice: "salamandra", intro: "¡Lanza bolas de fuego!", frames: () => WArt.salamander, facesRight: false, scale: 2.7, hpMul: 0.5, color: 0xff6d00, shot: SHOTS.fire, hue: -15, anim: 0.15 },
-  { name: "MARCIANO MALO GIGANTE", voice: "marciano", intro: "¡Dispara rayos láser y larga marcianitos!", frames: () => WArt.alien, facesRight: false, scale: 2.7, hpMul: 0.5, color: 0xff4081, shot: SHOTS.laser, hue: 150, anim: 0.12, babies: (x) => BOSS_BABIES.alien(x) },
-  { name: "GIGANTE DE BLOQUES", voice: "bloques", intro: "¡Te tira ladrillos de juguete!", frames: () => WArt.brickGolem, facesRight: false, scale: 1.7, hpMul: 0.5, color: 0xfdd835, shot: SHOTS.brick, anim: 0.1 },
-  { name: "DORADO GIGANTE", voice: "dorado", intro: "¡El rey de la laguna Setúbal tiene anteojos de sol!", frames: () => WArt.doradoBoss, facesRight: false, scale: 1.75, hpMul: 0.5, color: 0xffc107, shot: SHOTS.water, anim: 0.14 },
+  { name: L("REY DINO PATINADOR", "SKATER DINO KING"), voice: "rey", intro: L("¡El rey del valle quiere sus monedas!", "The valley king wants his coins back!"), frames: () => [Texture.from("dino1"), Texture.from("dino2")], facesRight: true, scale: 1.75, hpMul: 0.5, color: 0xffd600, shot: SHOTS.rock, anim: 0.12 },
+  { name: L("ESCORPIÓN GIGANTE", "GIANT SCORPION"), voice: "escorpion", intro: L("¡Cuidado con sus aguijones!", "Watch out for its stingers!"), frames: () => WArt.scorpion, facesRight: false, scale: 2.7, hpMul: 0.5, color: 0xe040fb, shot: SHOTS.stinger, hue: -25, anim: 0.12 },
+  { name: L("CANGREJO GIGANTE", "GIANT CRAB"), voice: "cangrejo", intro: L("¡Tira burbujas y pellizca fuerte!", "It shoots bubbles and pinches hard!"), frames: () => WArt.crab, facesRight: false, scale: 3, hpMul: 0.5, color: 0x4fc3f7, shot: SHOTS.bubble, anim: 0.15 },
+  { name: L("SERPIENTE GIGANTE", "GIANT SNAKE"), voice: "serpiente", intro: L("¡Escupe veneno! No te quedes quieto", "It spits venom! Keep moving"), frames: () => WArt.snake, facesRight: false, scale: 3.1, hpMul: 0.5, color: 0x76ff03, shot: SHOTS.venom, anim: 0.1 },
+  { name: L("SALAMANDRA DE MAGMA", "MAGMA SALAMANDER"), voice: "salamandra", intro: L("¡Lanza bolas de fuego!", "It throws fireballs!"), frames: () => WArt.salamander, facesRight: false, scale: 2.7, hpMul: 0.5, color: 0xff6d00, shot: SHOTS.fire, hue: -15, anim: 0.15 },
+  { name: L("MARCIANO MALO GIGANTE", "GIANT EVIL MARTIAN"), voice: "marciano", intro: L("¡Dispara rayos láser y larga marcianitos!", "It fires lasers and drops little martians!"), frames: () => WArt.alien, facesRight: false, scale: 2.7, hpMul: 0.5, color: 0xff4081, shot: SHOTS.laser, hue: 150, anim: 0.12, babies: (x) => BOSS_BABIES.alien(x) },
+  { name: L("GIGANTE DE BLOQUES", "BLOCK GIANT"), voice: "bloques", intro: L("¡Te tira ladrillos de juguete!", "It throws toy bricks at you!"), frames: () => WArt.brickGolem, facesRight: false, scale: 1.7, hpMul: 0.5, color: 0xfdd835, shot: SHOTS.brick, anim: 0.1 },
+  { name: L("DORADO GIGANTE", "GIANT DORADO"), voice: "dorado", intro: L("¡El rey de la laguna Setúbal tiene anteojos de sol!", "The king of Setúbal lagoon wears sunglasses!"), frames: () => WArt.doradoBoss, facesRight: false, scale: 1.75, hpMul: 0.5, color: 0xffc107, shot: SHOTS.water, anim: 0.14 },
 ];
 
 export const FINAL_BOSS: BossConfig = {
-  name: "DINO-X · EXPERIMENTO DEL LABORATORIO",
+  name: L("DINO-X · EXPERIMENTO DEL LABORATORIO", "DINO-X · LAB EXPERIMENT"),
   voice: "dinox",
-  intro: "El DINO-X se escapó del laboratorio ¡con sus bebés! Derrotalo",
+  intro: L("El DINO-X se escapó del laboratorio ¡con sus bebés! Derrotalo", "DINO-X escaped from the lab with its babies! Defeat it"),
   babies: (x) => BOSS_BABIES.dino(x),
   frames: () => [Texture.from("myDino")],
   facesRight: true,

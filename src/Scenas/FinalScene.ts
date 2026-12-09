@@ -12,6 +12,7 @@ import { RecordGate } from "../ui/RecordsOverlay";
 import { makeShareButton } from "../ui/Share";
 import { StatsPanel } from "../ui/StatsPanel";
 import { style } from "../ui/styles";
+import { L } from "../core/i18n";
 import { Keyboard } from "../utils/Keyboard";
 import { GameScene } from "./GameScene";
 import { StartScene } from "./StartScene";
@@ -76,12 +77,15 @@ const mode = stats.options?.mode ?? "aventura";
     const mins = `${Math.floor(stats.time / 60)}:${String(Math.floor(stats.time % 60)).padStart(2, "0")}`;
     const where =
       mode === "sinfin"
-        ? `SIN FIN: aguantaste ${mins} y pasaste ${stats.laps ?? 0} ${(stats.laps ?? 0) === 1 ? "mundo" : "mundos"} · récord ${stats.best}`
+        ? L(
+            `SIN FIN: aguantaste ${mins} y pasaste ${stats.laps ?? 0} ${(stats.laps ?? 0) === 1 ? "mundo" : "mundos"} · récord ${stats.best}`,
+            `ENDLESS: you lasted ${mins} and cleared ${stats.laps ?? 0} ${(stats.laps ?? 0) === 1 ? "world" : "worlds"} · best ${stats.best}`,
+          )
         : mode === "dia"
-          ? `DESAFÍO ${dailyRule().name}: aguantaste ${mins} · récord de hoy ${stats.best}`
+          ? L(`DESAFÍO ${dailyRule().name}: aguantaste ${mins} · récord de hoy ${stats.best}`, `CHALLENGE ${dailyRule().name}: you lasted ${mins} · today's best ${stats.best}`)
           : stats.reachedBoss
-            ? `Te venció el DINO-X en el ${LEVEL_NAMES[WORLDS]}`
-            : `Caíste en el MUNDO ${stats.level}: ${LEVEL_NAMES[stats.level - 1]}`;
+            ? L(`Te venció el DINO-X en el ${LEVEL_NAMES[WORLDS]}`, `DINO-X beat you in the ${LEVEL_NAMES[WORLDS]}`)
+            : L(`Caíste en el MUNDO ${stats.level}: ${LEVEL_NAMES[stats.level - 1]}`, `You fell in WORLD ${stats.level}: ${LEVEL_NAMES[stats.level - 1]}`);
     const sub = new Text(`${where}  ·  ${getDifficulty(stats.difficulty).name}`, style({ fontSize: 38, fill: "#ffcdd2", strokeThickness: 6 }));
     sub.anchor.set(0.5);
     sub.position.set(WIDTH / 2, 275);
@@ -122,25 +126,31 @@ const mode = stats.options?.mode ?? "aventura";
     if (this.canContinue) {
       const left = stats.run?.credits ?? 0;
       const fichas = "●".repeat(left) + "○".repeat(Math.max(0, START_CREDITS - left));
-      const cont = new TextButton("▶  CONTINUAR (ENTER)", () => this.continueRun(), { width: 600, color: 0x43a047 });
+      const cont = new TextButton(L("▶  CONTINUAR (ENTER)", "▶  CONTINUE (ENTER)"), () => this.continueRun(), { width: 600, color: 0x43a047 });
       cont.position.set(WIDTH / 2 - 455, 960);
-      const retry = new TextButton("↻  DE CERO (R)", () => this.retry(), { width: 440, color: 0xff5252 });
+      const retry = new TextButton(L("↻  DE CERO (R)", "↻  RESTART (R)"), () => this.retry(), { width: 440, color: 0xff5252 });
       retry.position.set(WIDTH / 2 + 95, 960);
-      const menu = new TextButton("☰  MENÚ (ESC)", () => this.menu(), { width: 380, color: 0x29b6f6 });
+      const menu = new TextButton(L("☰  MENÚ (ESC)", "☰  MENU (ESC)"), () => this.menu(), { width: 380, color: 0x29b6f6 });
       menu.position.set(WIDTH / 2 + 535, 960);
       const at = stats.run?.lab ? "LABORATORIO" : `MUNDO ${stats.run?.world ?? 1}`;
-      const info = new Text(`FICHAS ${fichas} (continuar gasta 1)  ·  seguís en el ${at} SIN ARMA · tus ${stats.run?.wallet ?? 0} monedas quedan para el próximo portal`, style({ fontSize: 28, fill: "#b9f6ca", strokeThickness: 5 }));
+      const atEn = stats.run?.lab ? "the LAB" : `WORLD ${stats.run?.world ?? 1}`;
+      const coins = stats.run?.wallet ?? 0;
+      const info = new Text(
+        L(
+          `FICHAS ${fichas} (continuar gasta 1)  ·  seguís en el ${at} SIN ARMA · tus ${stats.run?.wallet ?? 0} monedas quedan para el próximo portal`,
+          `TOKENS ${fichas} (continue costs 1)  ·  you resume in ${atEn} WITH NO WEAPON · your ${coins} ${coins === 1 ? "coin stays" : "coins stay"} for the next portal`,
+        ), style({ fontSize: 28, fill: "#b9f6ca", strokeThickness: 5 }));
       info.anchor.set(0.5);
       info.position.set(WIDTH / 2, 1040);
       this.addChild(cont, retry, menu, info);
     } else {
-      const retry = new TextButton("↻  REINTENTAR (ENTER)", () => this.retry(), { width: 560, color: 0xff5252 });
+      const retry = new TextButton(L("↻  REINTENTAR (ENTER)", "↻  RETRY (ENTER)"), () => this.retry(), { width: 560, color: 0xff5252 });
       retry.position.set(WIDTH / 2 - 310, 960);
-      const menu = new TextButton("☰  MENÚ (ESC)", () => this.menu(), { width: 460, color: 0x29b6f6 });
+      const menu = new TextButton(L("☰  MENÚ (ESC)", "☰  MENU (ESC)"), () => this.menu(), { width: 460, color: 0x29b6f6 });
       menu.position.set(WIDTH / 2 + 310, 960);
       this.addChild(retry, menu);
       if (stats.run) {
-        const info = new Text("Sin fichas para continuar: ¡a empezar de nuevo!", style({ fontSize: 28, fill: "#ff8a80", strokeThickness: 5 }));
+        const info = new Text(L("Sin fichas para continuar: ¡a empezar de nuevo!", "No tokens left to continue: start over!"), style({ fontSize: 28, fill: "#ff8a80", strokeThickness: 5 }));
         info.anchor.set(0.5);
         info.position.set(WIDTH / 2, 1040);
         this.addChild(info);

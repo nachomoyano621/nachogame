@@ -1,5 +1,6 @@
 import { AnimatedSprite, Container, Graphics, Rectangle, Sprite, Text } from "pixi.js";
 import { HEIGHT, WIDTH } from "../config";
+import { L } from "../core/i18n";
 import { Sfx } from "../core/Sfx";
 import { Storage } from "../core/Storage";
 import { CharacterDef, scaleFor } from "../game/characters";
@@ -40,8 +41,8 @@ export class Wardrobe extends Container {
   constructor(private readonly def: CharacterDef, private readonly onClose: () => void) {
     super();
     this.rows = [
-      [{ kind: "hat", id: null, name: "SIN SOMBRERO", price: 0 }, ...HATS],
-      [{ kind: "trail", id: null, name: "SIN ESTELA", price: 0 }, ...TRAILS],
+      [{ kind: "hat", id: null, name: L("SIN SOMBRERO", "NO HAT"), price: 0 }, ...HATS],
+      [{ kind: "trail", id: null, name: L("SIN ESTELA", "NO TRAIL"), price: 0 }, ...TRAILS],
     ];
     const dim = new Graphics();
     dim.beginFill(0x05030a, 0.95);
@@ -50,13 +51,13 @@ export class Wardrobe extends Container {
     dim.interactive = true;
     this.addChild(dim);
 
-    const title = new Text("👕 ROPERO", style({ fontSize: 84, fill: ["#fff176", "#ff6f00"], stroke: "#3e0000", strokeThickness: 12 }));
+    const title = new Text(L("👕 ROPERO", "👕 WARDROBE"), style({ fontSize: 84, fill: ["#fff176", "#ff6f00"], stroke: "#3e0000", strokeThickness: 12 }));
     title.anchor.set(0.5);
     title.position.set(WIDTH / 2, 90);
     this.bankText = new Text("", style({ fontSize: 36, fill: "#ffeb3b", strokeThickness: 7 }));
     this.bankText.anchor.set(0.5);
     this.bankText.position.set(WIDTH / 2, 170);
-    const note = new Text("Las monedas del ropero son TODAS las que juntaste en todas las partidas", style({ fontSize: 22, fill: "#bdbdbd", strokeThickness: 0 }));
+    const note = new Text(L("Las monedas del ropero son TODAS las que juntaste en todas las partidas", "Wardrobe coins are ALL the coins you collected in every game"), style({ fontSize: 22, fill: "#bdbdbd", strokeThickness: 0 }));
     note.anchor.set(0.5);
     note.position.set(WIDTH / 2, 212);
     this.addChild(title, this.bankText, note);
@@ -85,7 +86,7 @@ export class Wardrobe extends Container {
     pname.position.set(280, 815);
     this.addChild(pname);
 
-    const labels = ["SOMBREROS", "ESTELAS"];
+    const labels = [L("SOMBREROS", "HATS"), L("ESTELAS", "TRAILS")];
     this.rows.forEach((row, r) => {
       const y0 = 330 + r * 300;
       const lab = new Text(labels[r], style({ fontSize: 30, fill: "#80d8ff", strokeThickness: 6 }));
@@ -159,11 +160,11 @@ export class Wardrobe extends Container {
     this.msg.anchor.set(0.5);
     this.msg.position.set(1180, 900);
     this.addChild(this.msg);
-    const ok = new TextButton("✔ LISTO (ESC)", () => this.close(), { width: 360, height: 76, fontSize: 32, color: 0xd32f2f });
+    const ok = new TextButton(L("✔ LISTO (ESC)", "✔ DONE (ESC)"), () => this.close(), { width: 360, height: 76, fontSize: 32, color: 0xd32f2f });
     ok.position.set(1180, 990);
     this.addChild(ok);
     if (!TOUCH) {
-      const help = new Text("← → ↑ ↓ elegir  ·  ENTER comprar / ponerse", style({ fontSize: 22, fill: "#bdbdbd", strokeThickness: 0 }));
+      const help = new Text(L("← → ↑ ↓ elegir  ·  ENTER comprar / ponerse", "← → ↑ ↓ choose  ·  ENTER buy / equip"), style({ fontSize: 22, fill: "#bdbdbd", strokeThickness: 0 }));
       help.anchor.set(0.5);
       help.position.set(280, 900);
       this.addChild(help);
@@ -187,16 +188,17 @@ export class Wardrobe extends Container {
       if (item.kind === "hat") Storage.setHat(item.id);
       else Storage.setTrail(item.id);
       Sfx.click();
-      this.say(`¡Te pusiste ${item.name}!`, "#69f0ae");
+      this.say(L(`¡Te pusiste ${item.name}!`, `You put on ${item.name}!`), "#69f0ae");
     } else if (bank() >= item.price) {
       Storage.buyCosmetic(item.id, item.price);
       if (item.kind === "hat") Storage.setHat(item.id);
       else Storage.setTrail(item.id);
       Sfx.power();
-      this.say(`¡Compraste ${item.name}!`, "#69f0ae");
+      this.say(L(`¡Compraste ${item.name}!`, `You bought ${item.name}!`), "#69f0ae");
     } else {
       Sfx.hurt();
-      this.say(`Te faltan ${item.price - bank()} monedas para ${item.name}`, "#ff8a80");
+      const missing = item.price - bank();
+      this.say(L(`Te faltan ${missing} monedas para ${item.name}`, `You need ${missing} more coin${missing === 1 ? "" : "s"} for ${item.name}`), "#ff8a80");
     }
     this.refresh();
   }
@@ -208,7 +210,7 @@ export class Wardrobe extends Container {
   }
 
   private refresh(): void {
-    this.bankText.text = `🪙 MONEDAS DEL ROPERO: ${bank()}`;
+    this.bankText.text = L(`🪙 MONEDAS DEL ROPERO: ${bank()}`, `🪙 WARDROBE COINS: ${bank()}`);
     this.rows.forEach((row, r) => {
       row.forEach((item, c) => {
         const on = this.sel.r === r && this.sel.c === c;
@@ -221,7 +223,7 @@ export class Wardrobe extends Container {
         g.drawRoundedRect(-TILE_W / 2, -TILE_H / 2, TILE_W, TILE_H, 18);
         g.endFill();
         const st = this.tileStatus[r][c];
-        st.text = worn ? "✓ PUESTO" : owned ? "TENÉS" : `🪙 ${item.price}`;
+        st.text = worn ? L("✓ PUESTO", "✓ EQUIPPED") : owned ? L("TENÉS", "OWNED") : `🪙 ${item.price}`;
         st.style.fill = worn ? "#69f0ae" : owned ? "#ffffff" : bank() >= item.price ? "#ffeb3b" : "#ff8a80";
         this.tiles[r][c].scale.set(on ? 1.06 : 1);
       });

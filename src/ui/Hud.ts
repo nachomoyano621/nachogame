@@ -2,6 +2,7 @@ import { Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
 import { Art } from "../art/ProceduralArt";
 import { COINS_PER_WORLD, HEIGHT, MAX_LIVES, WIDTH, WORLDS } from "../config";
 import { AudioCtl } from "../core/AudioCtl";
+import { L } from "../core/i18n";
 import { style } from "./styles";
 import { TOUCH } from "./touch";
 
@@ -106,7 +107,7 @@ export class Hud extends Container {
     this.coinText.position.set(90, 92);
     this.addChild(this.coinText);
 
-    this.levelText = new Text(`MUNDO 1/${WORLDS}`, style({ fontSize: 28, fill: "#80d8ff" }));
+    this.levelText = new Text(L(`MUNDO 1/${WORLDS}`, `WORLD 1/${WORLDS}`), style({ fontSize: 28, fill: "#80d8ff" }));
     this.levelText.anchor.set(1, 0);
     this.levelText.position.set(470, 95);
     this.addChild(this.levelText);
@@ -156,7 +157,7 @@ export class Hud extends Container {
     this.addChild(this.barText);
 
     // Derecha: récord, ayuda y power-ups activos
-    this.bestText = new Text(`RÉCORD ${best}`, style({ fontSize: 30, fill: "#ffd54f" }));
+    this.bestText = new Text(L(`RÉCORD ${best}`, `BEST ${best}`), style({ fontSize: 30, fill: "#ffd54f" }));
     this.bestText.anchor.set(1, 0);
     this.bestText.position.set(WIDTH - 24, 22);
     this.addChild(this.bestText);
@@ -224,7 +225,7 @@ export class Hud extends Container {
     ab.endFill();
     this.achIcon.anchor.set(0.5);
     this.achIcon.position.set(56, 48);
-    const head = new Text("¡LOGRO DESBLOQUEADO!", style({ fontSize: 20, fill: "#ffd600", strokeThickness: 4 }));
+    const head = new Text(L("¡LOGRO DESBLOQUEADO!", "ACHIEVEMENT UNLOCKED!"), style({ fontSize: 20, fill: "#ffd600", strokeThickness: 4 }));
     head.position.set(108, 14);
     this.achName.position.set(108, 42);
     this.achToast.addChild(ab, this.achIcon, head, this.achName);
@@ -235,10 +236,10 @@ export class Hud extends Container {
     dim.beginFill(0x000000, 0.6);
     dim.drawRect(0, 0, WIDTH, HEIGHT);
     dim.endFill();
-    const pt = new Text("PAUSA", style({ fontSize: 140, fill: "#ffffff", strokeThickness: 12 }));
+    const pt = new Text(L("PAUSA", "PAUSE"), style({ fontSize: 140, fill: "#ffffff", strokeThickness: 12 }));
     pt.anchor.set(0.5);
     pt.position.set(WIDTH / 2, HEIGHT / 2 - 60);
-    const ps = new Text(TOUCH ? "Tocá II para seguir  ·  🔊 para el sonido" : "P / ESC para seguir  ·  M sonido", style({ fontSize: 40 }));
+    const ps = new Text(TOUCH ? L("Tocá II para seguir  ·  🔊 para el sonido", "Tap II to resume  ·  🔊 for sound") : L("P / ESC para seguir  ·  M sonido", "P / ESC to resume  ·  M sound"), style({ fontSize: 40 }));
     ps.anchor.set(0.5);
     ps.position.set(WIDTH / 2, HEIGHT / 2 + 60);
     this.pauseLayer.addChild(dim, pt, ps);
@@ -287,8 +288,8 @@ export class Hud extends Container {
     }
     this.bar.lineStyle(3, 0xffffff, 0.85);
     this.bar.drawRoundedRect(0, 0, W, H, 15);
-    const goal = lastWorld ? "JEFE FINAL" : "PORTAL";
-    this.barText.text = n >= COINS_PER_WORLD ? `¡${goal} ABIERTO! → entrá` : `${n} / ${COINS_PER_WORLD} MONEDAS → ${goal}`;
+    const goal = lastWorld ? L("JEFE FINAL", "FINAL BOSS") : "PORTAL";
+    this.barText.text = n >= COINS_PER_WORLD ? L(`¡${goal} ABIERTO! → entrá`, `${goal} OPEN! → go in`) : L(`${n} / ${COINS_PER_WORLD} MONEDAS → ${goal}`, `${n} / ${COINS_PER_WORLD} COINS → ${goal}`);
   }
 
 /** Modos sin fin: monedas sin meta y la barra muestra el tiempo hasta el próximo mundo. */
@@ -328,11 +329,11 @@ export class Hud extends Container {
     if (tex) {
       this.gunIcon.scale.set(Math.min(80 / tex.width, 44 / tex.height));
     }
-    this.gunText.text = name ? (TOUCH ? name : `${name}  (F)`) : "SIN ARMA";
+    this.gunText.text = name ? (TOUCH ? name : `${name}  (F)`) : L("SIN ARMA", "NO WEAPON");
     this.gunText.style.fill = name ? "#ffffff" : "#9e9e9e";
     this.gunText.x = tex ? 122 : 40;
-    this.walletText.text = `BILLETERA ${wallet}`;
-    this.creditsText.text = `FICHAS ${"●".repeat(credits)}${"○".repeat(Math.max(0, 3 - credits))}`;
+    this.walletText.text = L(`BILLETERA ${wallet}`, `WALLET ${wallet}`);
+    this.creditsText.text = `${L("FICHAS", "TOKENS")} ${"●".repeat(credits)}${"○".repeat(Math.max(0, 3 - credits))}`;
   }
 
   /** Muestra (en cola) el aviso de un logro conseguido. */
@@ -390,7 +391,7 @@ export class Hud extends Container {
       this.power2 = { ring, text, frac: -1 };
     }
     const p = this.power2;
-    p.text.text = "J2 (K): " + name;
+    p.text.text = L("J2 (K): ", "P2 (K): ") + name;
     if (Math.abs(frac - p.frac) > 0.004 || (frac >= 1 && p.frac < 1)) {
       p.frac = frac;
       const g = p.ring;
@@ -408,7 +409,7 @@ export class Hud extends Container {
   }
 
   public setLevel(n: number): void {
-    this.levelText.text = n > WORLDS ? "JEFE FINAL" : `MUNDO ${n}/${WORLDS}`;
+    this.levelText.text = n > WORLDS ? L("JEFE FINAL", "FINAL BOSS") : L(`MUNDO ${n}/${WORLDS}`, `WORLD ${n}/${WORLDS}`);
   }
 
   public setPowers(p: PowerStatus): void {
@@ -486,7 +487,7 @@ export class Hud extends Container {
       this.powerRing.x = 0;
     }
     this.powerIcon.scale.set(this.powerFrac >= 1 ? 1 + Math.sin(this.t * 6) * 0.12 : 1);
-    this.soundText.text = TOUCH ? `${AudioCtl.muted ? "🔇" : "🔊"} SONIDO` : `M: sonido ${AudioCtl.muted ? "OFF" : "ON"}  ·  P: pausa`;
+    this.soundText.text = TOUCH ? `${AudioCtl.muted ? "🔇" : "🔊"} ${L("SONIDO", "SOUND")}` : L(`M: sonido ${AudioCtl.muted ? "OFF" : "ON"}  ·  P: pausa`, `M: sound ${AudioCtl.muted ? "OFF" : "ON"}  ·  P: pause`);
 
     for (const h of this.hearts) {
       if (h.scale.x > 1) {

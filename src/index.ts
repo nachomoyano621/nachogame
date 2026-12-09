@@ -21,6 +21,7 @@ import { Keyboard } from "./utils/Keyboard";
 import { Install } from "./core/Install";
 import { Online } from "./core/Online";
 import { Analytics } from "./core/Analytics";
+import { Portal } from "./core/Portal";
 
 const app = new Application({
   view: document.getElementById("pixi-canvas") as HTMLCanvasElement,
@@ -33,7 +34,15 @@ const app = new Application({
 
 Keyboard.initialize();
 // app instalable (el service worker sólo en el build publicado)
-Install.init(process.env.NODE_ENV === "production");
+// (en los portales no: no se permite ofrecer instalar ni tener service worker propio)
+if (!Portal.embedded) {
+  Install.init(process.env.NODE_ENV === "production");
+}
+// portal (CrazyGames): SDK de publicidad; mientras se ve un aviso, el juego se congela
+const portalReady = Portal.init();
+Portal.onAdPause((p) => {
+  SceneManager.frozen = p;
+});
 // ranking mundial: manda lo que quedó pendiente (partidas jugadas sin internet)
 void Online.flush();
 // estadísticas: visitas (Firestore) y Google Analytics (sólo en el juego publicado)
@@ -85,7 +94,7 @@ function drawProgress(p: number): void {
 drawProgress(0);
 
 // Todo el arte y el sonido se generan por código (no hay imágenes ni audios que bajar)
-requestAnimationFrame(() => {
+void portalReady.then(() => {
   app.stage.removeChild(loading, loadingText);
   loading.destroy();
   loadingText.destroy();
@@ -98,6 +107,7 @@ requestAnimationFrame(() => {
   AudioCtl.init();
   SceneManager.init(app);
   SceneManager.change(new TitleScene());
+  Portal.loaded();
 
   // Modo demo automático: ?demo (y ?demo&record para grabar el video)
   const params = new URLSearchParams(window.location.search);
@@ -114,7 +124,8 @@ window.addEventListener("keydown", unlockAudio);
 window.addEventListener("pointerdown", unlockAudio);
 
 // En celulares: pantalla completa y horizontal al primer toque (donde el navegador lo permite)
-if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
+// (en los portales la pantalla completa la maneja el portal)
+if (!Portal.embedded && ("ontouchstart" in window || navigator.maxTouchPoints > 0)) {
   const goFull = (): void => {
     window.removeEventListener("pointerup", goFull);
     const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };

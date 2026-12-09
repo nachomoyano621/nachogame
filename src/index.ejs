@@ -13,6 +13,8 @@
 		content="width=device-width, minimum-scale=1.0, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover" />
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="theme-color" content="#b71c1c">
+<% if (portal === 'crazygames') { %>	<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<% } %>
 	<style>
 		html,
 		body {
@@ -71,9 +73,24 @@
 </head>
 
 <body>
-	<noscript>Activá JavaScript en tu navegador para jugar.</noscript>
+	<noscript>Activá JavaScript para jugar. / Enable JavaScript to play.</noscript>
 	<div id="pixi-content"><canvas id="pixi-canvas"></canvas></div>
-	<div id="rotate"><div class="phone">📱</div><div>Girá el celular</div><div style="font-size:18px;color:#ff8a80">Tomi Game se juega acostado</div></div>
+	<div id="rotate"><div class="phone">📱</div><div id="rotate1">Girá el celular</div><div id="rotate2" style="font-size:18px;color:#ff8a80">Tomi Game se juega acostado</div></div>
+	<script>
+		// en inglés para quien no tenga el navegador en español (mismo criterio que src/core/i18n.ts)
+		(function () {
+			try {
+				var q = new URLSearchParams(location.search).get("lang");
+				var l = q || localStorage.getItem("tomigame.lang") || ((navigator.languages && navigator.languages[0]) || navigator.language || "en");
+				if (String(l).toLowerCase().indexOf("es") !== 0) {
+					document.getElementById("rotate1").textContent = "Rotate your phone";
+					document.getElementById("rotate2").textContent = "Tomi Game is played in landscape";
+					document.documentElement.lang = "en";
+					document.title = "Tomi Game";
+				}
+			} catch (e) {}
+		})();
+	</script>
 </body>
 
 </html>

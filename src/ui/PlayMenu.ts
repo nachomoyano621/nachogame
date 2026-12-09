@@ -9,6 +9,7 @@ import { Keyboard } from "../utils/Keyboard";
 import { TextButton } from "./Button";
 import { style } from "./styles";
 import { TOUCH } from "./touch";
+import { L } from "../core/i18n";
 
 const CARD_W = 540;
 const CARD_H = 430;
@@ -62,14 +63,14 @@ export class PlayMenu extends Container {
     dim.interactive = true;
     this.addChild(dim);
 
-    const title = new Text("¿CÓMO QUERÉS JUGAR?", style({ fontSize: 84, fill: ["#fff176", "#ff6f00"], stroke: "#3e0000", strokeThickness: 12 }));
+    const title = new Text(L("¿CÓMO QUERÉS JUGAR?", "HOW DO YOU WANT TO PLAY?"), style({ fontSize: 84, fill: ["#fff176", "#ff6f00"], stroke: "#3e0000", strokeThickness: 12 }));
     title.anchor.set(0.5);
     title.position.set(WIDTH / 2, 110);
     this.addChild(title);
 
     // jugadores (sólo en la compu: dos personas en el mismo teclado)
     if (!TOUCH) {
-      ["1 JUGADOR", "2 JUGADORES"].forEach((label, i) => {
+      [L("1 JUGADOR", "1 PLAYER"), L("2 JUGADORES", "2 PLAYERS")].forEach((label, i) => {
         const b = new Graphics();
         b.position.set(WIDTH / 2 + (i === 0 ? -170 : 170), 215);
         const t = new Text(label, style({ fontSize: 30, strokeThickness: 6 }));
@@ -96,9 +97,9 @@ export class PlayMenu extends Container {
     const bestSinFin = Storage.bestFor(modeBestKey("sinfin", o.difficulty));
     const bestDia = Storage.bestFor(modeBestKey("dia", o.difficulty));
     const info: Record<GameMode, { icon: string; name: string; desc: string; foot: string; color: number }> = {
-      aventura: { icon: "🗺️", name: "AVENTURA", desc: `Los ${WORLDS} mundos, sus jefes y el DINO-X del laboratorio`, foot: "", color: 0xff7043 },
-      sinfin: { icon: "♾️", name: "SIN FIN", desc: "Cada 40 s cambia el mundo y todo va más rápido. ¿Cuánto aguantás?", foot: `RÉCORD: ${bestSinFin}`, color: 0xb388ff },
-      dia: { icon: rule.icon, name: "DESAFÍO DEL DÍA", desc: `Hoy: ${rule.name}\n${rule.desc}`, foot: `RÉCORD DE HOY: ${bestDia}`, color: 0x69f0ae },
+      aventura: { icon: "🗺️", name: L("AVENTURA", "ADVENTURE"), desc: L(`Los ${WORLDS} mundos, sus jefes y el DINO-X del laboratorio`, `All ${WORLDS} worlds, their bosses and DINO-X in the lab`), foot: "", color: 0xff7043 },
+      sinfin: { icon: "♾️", name: L("SIN FIN", "ENDLESS"), desc: L("Cada 40 s cambia el mundo y todo va más rápido. ¿Cuánto aguantás?", "Every 40 s the world changes and everything speeds up. How long can you last?"), foot: L(`RÉCORD: ${bestSinFin}`, `BEST: ${bestSinFin}`), color: 0xb388ff },
+      dia: { icon: rule.icon, name: L("DESAFÍO DEL DÍA", "DAILY CHALLENGE"), desc: L(`Hoy: ${rule.name}\n${rule.desc}`, `Today: ${rule.name}\n${rule.desc}`), foot: L(`RÉCORD DE HOY: ${bestDia}`, `TODAY'S BEST: ${bestDia}`), color: 0x69f0ae },
     };
     MODES.forEach((m, i) => {
       const c = new Container();
@@ -156,13 +157,15 @@ export class PlayMenu extends Container {
       this.addChild(c);
     });
 
-    const go = new TextButton("▶  ¡A JUGAR! (ENTER)", () => this.start(), { width: 520, height: 86, fontSize: 40, color: 0x43a047 });
+    const go = new TextButton(L("▶  ¡A JUGAR! (ENTER)", "▶  PLAY (ENTER)"), () => this.start(), { width: 520, height: 86, fontSize: 40, color: 0x43a047 });
     go.position.set(WIDTH / 2 - 160, 900);
-    const back = new TextButton("✖ VOLVER (ESC)", () => this.close(), { width: 300, height: 70, fontSize: 30, color: 0x546e7a });
+    const back = new TextButton(L("✖ VOLVER (ESC)", "✖ BACK (ESC)"), () => this.close(), { width: 300, height: 70, fontSize: 30, color: 0x546e7a });
     back.position.set(WIDTH / 2 + 300, 900);
     this.addChild(go, back);
     const help = new Text(
-      TOUCH ? "Tocá un modo para elegirlo (tocalo de nuevo para jugar)" : "← → modo  ·  ↑ ↓ mundo  ·  J: 1 o 2 jugadores  ·  Q / W: personaje del jugador 2",
+      TOUCH
+        ? L("Tocá un modo para elegirlo (tocalo de nuevo para jugar)", "Tap a mode to choose it (tap it again to play)")
+        : L("← → modo  ·  ↑ ↓ mundo  ·  J: 1 o 2 jugadores  ·  Q / W: personaje del jugador 2", "← → mode  ·  ↑ ↓ world  ·  J: 1 or 2 players  ·  Q / W: player 2 character"),
       style({ fontSize: 22, strokeThickness: 4, fill: "#bdbdbd" }),
     );
     help.anchor.set(0.5);
@@ -223,7 +226,7 @@ export class PlayMenu extends Container {
       this.cards[i].alpha = on ? 1 : 0.75;
     });
     const w = this.world;
-    const wname = w > WORLDS ? "LABORATORIO (DINO-X)" : `MUNDO ${w} · ${LEVEL_NAMES[w - 1]}`;
+    const wname = w > WORLDS ? L("LABORATORIO (DINO-X)", "LAB (DINO-X)") : L(`MUNDO ${w} · ${LEVEL_NAMES[w - 1]}`, `WORLD ${w} · ${LEVEL_NAMES[w - 1]}`);
     const locked = w > this.maxWorld;
     this.worldText.text = locked ? `🔒 ${wname}` : wname;
     // si el nombre es largo se achica para no pisar las flechas
@@ -232,10 +235,10 @@ export class PlayMenu extends Container {
     this.worldText.scale.set(Math.min(1, (CARD_W - 130) / this.worldText.width));
     this.worldText.style.fill = locked ? "#9e9e9e" : "#ffd54f";
     this.worldHint.text = locked
-      ? `🔒 Pasá el MUNDO ${w - 1} para desbloquearlo`
+      ? L(`🔒 Pasá el MUNDO ${w - 1} para desbloquearlo`, `🔒 Clear WORLD ${w - 1} to unlock it`)
       : w > 1
-        ? "PRÁCTICA · el DINO-X sólo aparece\nsi empezás en el MUNDO 1"
-        : "Tocá las flechas o el nombre para elegir el mundo";
+        ? L("PRÁCTICA · el DINO-X sólo aparece\nsi empezás en el MUNDO 1", "PRACTICE · DINO-X only shows up\nif you start in WORLD 1")
+        : L("Tocá las flechas o el nombre para elegir el mundo", "Tap the arrows or the name to choose the world");
     this.worldHint.style.fill = locked || w > 1 ? "#ffab91" : "#bdbdbd";
     if (!TOUCH) {
       this.playersBtns.forEach((b, i) => {
@@ -248,7 +251,7 @@ export class PlayMenu extends Container {
       });
       this.p2Row.visible = this.players === 2;
       const def = CHARACTERS.find((c) => c.id === this.p2Options[this.p2Idx]);
-      this.p2Text.text = `JUGADOR 2: ${def?.name ?? ""}  (flechas · L dispara · K poder)`;
+      this.p2Text.text = L(`JUGADOR 2: ${def?.name ?? ""}  (flechas · L dispara · K poder)`, `PLAYER 2: ${def?.name ?? ""}  (arrows · L shoots · K power)`);
     }
   }
 

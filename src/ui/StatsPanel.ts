@@ -3,6 +3,7 @@ import { GameStats } from "../game/types";
 import { WORLDS, getDifficulty } from "../config";
 import { getCharacter } from "../game/characters";
 import { style } from "./styles";
+import { L } from "../core/i18n";
 
 export function formatTime(seconds: number): string {
   const s = Math.floor(seconds);
@@ -25,7 +26,7 @@ export class StatsPanel extends Container {
     this.addChild(bg);
 
     const who = new Text(
-      `${getCharacter(stats.characterId).name} · ${getDifficulty(stats.difficulty).name} · JEFES VENCIDOS: ${stats.bosses}/${WORLDS + 1}${stats.bossDefeated ? " · ¡DINO-X DERROTADO!" : ""}`,
+      `${getCharacter(stats.characterId).name} · ${getDifficulty(stats.difficulty).name} · ${L("JEFES VENCIDOS", "BOSSES BEATEN")}: ${stats.bosses}/${WORLDS + 1}${stats.bossDefeated ? L(" · ¡DINO-X DERROTADO!", " · DINO-X DEFEATED!") : ""}`,
       style({ fontSize: 26, fill: "#b0bec5", strokeThickness: 0 }),
     );
     who.anchor.set(0.5, 0);
@@ -33,16 +34,16 @@ export class StatsPanel extends Container {
     who.y = -h / 2 + 18;
     this.addChild(who);
 
-    const score = new Text(`${stats.score} PUNTOS`, style({ fontSize: 70, fill: ["#fff176", "#ffa000"], strokeThickness: 8 }));
+    const score = new Text(L(`${stats.score} PUNTOS`, `${stats.score} POINTS`), style({ fontSize: 70, fill: ["#fff176", "#ffa000"], strokeThickness: 8 }));
     score.anchor.set(0.5, 0);
     score.y = -h / 2 + 50;
     this.addChild(score);
 
     const cols: [string, string][] = [
-      ["MONEDAS (TOTAL)", `${stats.coins}`],
-      ["MUNDO", stats.reachedBoss ? "JEFE" : `${stats.level}/${WORLDS}`],
-      ["APLASTADOS", `${stats.stomps}`],
-      ["TIEMPO", formatTime(stats.time)],
+      [L("MONEDAS (TOTAL)", "COINS (TOTAL)"), `${stats.coins}`],
+      [L("MUNDO", "WORLD"), stats.reachedBoss ? L("JEFE", "BOSS") : `${stats.level}/${WORLDS}`],
+      [L("APLASTADOS", "STOMPED"), `${stats.stomps}`],
+      [L("TIEMPO", "TIME"), formatTime(stats.time)],
     ];
     const colW = (width - 60) / cols.length;
     cols.forEach(([label, value], i) => {
@@ -57,12 +58,12 @@ export class StatsPanel extends Container {
     });
 
     if (stats.newRecord) {
-      this.record = new Text("¡NUEVO RÉCORD!", style({ fontSize: 40, fill: "#69f0ae", strokeThickness: 7 }));
+      this.record = new Text(L("¡NUEVO RÉCORD!", "NEW HIGH SCORE!"), style({ fontSize: 40, fill: "#69f0ae", strokeThickness: 7 }));
       this.record.anchor.set(0.5, 0);
       this.record.y = h / 2 - 62;
       this.addChild(this.record);
     } else {
-      const best = new Text(`RÉCORD ${getDifficulty(stats.difficulty).name}: ${stats.best}`, style({ fontSize: 32, fill: "#ffd54f", strokeThickness: 5 }));
+      const best = new Text(L(`RÉCORD ${getDifficulty(stats.difficulty).name}: ${stats.best}`, `BEST ${getDifficulty(stats.difficulty).name}: ${stats.best}`), style({ fontSize: 32, fill: "#ffd54f", strokeThickness: 5 }));
       best.anchor.set(0.5, 0);
       best.y = h / 2 - 56;
       this.addChild(best);
