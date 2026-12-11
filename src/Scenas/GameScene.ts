@@ -568,7 +568,12 @@ export class GameScene extends Container implements IScene {
 
   private get speedMul(): number {
     // medido con el piloto: con +13% por mundo el 6 y el 7 eran 20-40 veces más difíciles que el 1
-    return (1 + 0.08 * (this.level - 1)) * this.diff.speed * this.endlessMul;
+    return (1 + 0.08 * (this.level - 1)) * this.diff.speed * this.endlessMul * (this.level === 1 ? 0.9 : this.level === 2 ? 0.95 : 1);
+  }
+
+  /** Mundos 1 y 2 más tranquilos: las estadísticas mostraban que el 54% de las partidas terminaba en el Mundo 1. */
+  private get earlyCalm(): number {
+    return this.level === 1 ? 1.3 : this.level === 2 ? 1.15 : 1;
   }
 
   public update(dtMS: number): void {
@@ -717,7 +722,7 @@ export class GameScene extends Container implements IScene {
     this.enemyTimer -= dt;
     if (this.enemyTimer <= 0) {
       this.spawnEnemy();
-      this.enemyTimer = (rand(1.5, 2.7) / (1 + 0.08 * (this.level - 1))) * this.diff.spawn;
+      this.enemyTimer = (rand(1.5, 2.7) / (1 + 0.08 * (this.level - 1))) * this.diff.spawn * this.earlyCalm;
     }
     this.coinTimer -= dt;
     if (this.coinTimer <= 0) {
@@ -907,7 +912,7 @@ export class GameScene extends Container implements IScene {
       }
       const pb = p.getHitbox();
       const weak = boss.weakBox();
-      const fromAbove = p.vy > 0 && p.prevY <= weak.top + 40 && intersects(pb, weak);
+      const fromAbove = p.vy > 0 && p.prevY <= weak.top + (boss.cfg.final ? 80 : 40) && intersects(pb, weak);
       if (fromAbove) {
         if (boss.stunned) {
           this.hitBoss(boss, p);

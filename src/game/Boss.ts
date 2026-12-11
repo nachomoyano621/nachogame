@@ -327,10 +327,13 @@ export class Boss extends Container {
 
   /** Zona de la cabeza/lomo donde se lo aplasta (franja de arriba). */
   public weakBox(): Rectangle {
-    const h = Math.max(100, this.dh * 0.35);
+    // DINO-X es el más alto: mareado se agacha más y su cabeza es más fácil de pisar (los jugadores no llegaban)
+    const fin = !!this.cfg.final;
+    const h = Math.max(100, this.dh * 0.35) + (fin ? 60 : 0);
     // mareado se agacha: medido, sin esto el robot (salto más bajo) no llegaba a la cabeza de los jefes grandes
-    const top = this.y - this.dh - 20 + (this.stunned ? Math.max(30, this.dh * Boss.SAG) : 0);
-    return new Rectangle(this.x - this.dw * 0.45, top, this.dw * 0.9, h);
+    const top = this.y - this.dh - 20 + (this.stunned ? Math.max(30, this.dh * Boss.SAG) * (fin ? 1.3 : 1) : 0);
+    const w = this.dw * (fin ? 1.1 : 0.9);
+    return new Rectangle(this.x - w / 2, top, w, h);
   }
 
   public bodyBox(): Rectangle {
@@ -506,7 +509,7 @@ export class Boss extends Container {
         if (this.x <= this.leftX) {
           this.x = this.leftX;
           this.state = "stunned";
-          this.timer = this.tune.stun * (this.enraged ? 0.85 : 1);
+          this.timer = this.tune.stun * (this.enraged ? 0.85 : 1) * (this.cfg.final ? 1.3 : 1); // DINO-X: más tiempo mareado para llegar a saltarle
           this.body.rotation = -0.1;
           this.body.y = 0;
           this.stars.visible = true;
