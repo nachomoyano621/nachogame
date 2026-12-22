@@ -779,7 +779,7 @@ export class GameScene extends Container implements IScene {
       case 7: // Mundo de bloques
         pool.push([W.bricky, 3], [W.copter, 1.5]); // medido: el helibloque era la causa n°1 de vidas perdidas en el Mundo 7
         break;
-      default: // Santa Fe Vice City
+      default: // Santa Fe City
         pool.push([W.skater, 3], [W.flamingo, 1.6], [W.car, 1.2], [() => W.dorado(Math.min(WIDTH - 80, this.player.x + rand(280, 820))), 1.6]);
         break;
     }

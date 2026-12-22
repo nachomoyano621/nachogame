@@ -417,10 +417,10 @@ function blockTheme(): Scenery {
 }
 
 /**
- * SANTA FE VICE CITY: atardecer neón de los 80 sobre la laguna Setúbal,
+ * SANTA FE CITY: atardecer neón de los 80 sobre la laguna Setúbal,
  * con el Puente Colgante iluminado, edificios con carteles y palmeras de la costanera.
  */
-function viceTheme(): Scenery {
+function santaFeTheme(): Scenery {
   const PINK = 0xff2fb9;
   const CYAN = 0x18ffff;
   const s = new Scenery();
@@ -475,8 +475,8 @@ function viceTheme(): Scenery {
   for (const ox of [0, WIDTH]) {
     const sign1 = new Text("SANTA FE", style({ fontSize: 46, fill: "#ff5fd2", stroke: "#3a0040", strokeThickness: 6, dropShadow: true, dropShadowColor: "#ff2fb9", dropShadowBlur: 14, dropShadowDistance: 0 }));
     sign1.position.set(ox + 905, GROUND_Y - 230 - 420 - 60);
-    const sign2 = new Text("VICE CITY", style({ fontSize: 40, fill: "#7ffcff", stroke: "#003a40", strokeThickness: 6, dropShadow: true, dropShadowColor: "#18ffff", dropShadowBlur: 14, dropShadowDistance: 0 }));
-    sign2.position.set(ox + 1535, GROUND_Y - 230 - 310 - 54);
+    const sign2 = new Text("CITY", style({ fontSize: 46, fill: "#7ffcff", stroke: "#003a40", strokeThickness: 6, dropShadow: true, dropShadowColor: "#18ffff", dropShadowBlur: 14, dropShadowDistance: 0 }));
+    sign2.position.set(ox + 1555, GROUND_Y - 230 - 310 - 60);
     city.addChild(sign1, sign2);
   }
   s.addLayer(city, 0.05);
@@ -688,7 +688,7 @@ const THEME_FX: ThemeFx[] = [
   { emberColors: [0x76ff03, 0x00e676, 0xb2ff59], emberUp: true, streakRate: 0, groundTint: 0x90a4ae },
 ];
 
-export const LEVEL_NAMES = [L("VALLE DE LOS DINOS", "DINO VALLEY"), L("DESIERTO AL ATARDECER", "SUNSET DESERT"), L("OCÉANO PROFUNDO", "DEEP OCEAN"), L("SELVA DE NOCHE", "NIGHT JUNGLE"), L("VOLCÁN EN ERUPCIÓN", "ERUPTING VOLCANO"), L("PLANETA ALIENÍGENA", "ALIEN PLANET"), L("MUNDO DE BLOQUES", "BLOCK WORLD"), "SANTA FE VICE CITY", L("LABORATORIO SECRETO", "SECRET LAB")];
+export const LEVEL_NAMES = [L("VALLE DE LOS DINOS", "DINO VALLEY"), L("DESIERTO AL ATARDECER", "SUNSET DESERT"), L("OCÉANO PROFUNDO", "DEEP OCEAN"), L("SELVA DE NOCHE", "NIGHT JUNGLE"), L("VOLCÁN EN ERUPCIÓN", "ERUPTING VOLCANO"), L("PLANETA ALIENÍGENA", "ALIEN PLANET"), L("MUNDO DE BLOQUES", "BLOCK WORLD"), "SANTA FE CITY", L("LABORATORIO SECRETO", "SECRET LAB")];
 
 interface Ember {
   spr: Sprite;
@@ -725,7 +725,7 @@ export class Background extends Container {
 
   constructor() {
     super();
-    this.themes = [imageTheme(), desertTheme(), oceanTheme(), jungleTheme(), volcanoTheme(), meteorTheme(), blockTheme(), viceTheme(), labTheme()];
+    this.themes = [imageTheme(), desertTheme(), oceanTheme(), jungleTheme(), volcanoTheme(), meteorTheme(), blockTheme(), santaFeTheme(), labTheme()];
     this.themes.forEach((th, i) => {
       th.visible = i === 0;
       this.addChild(th);

@@ -502,7 +502,7 @@ function drawUfo(g: Graphics, p: number): void {
   }
 }
 
-// ------------------------------------------------------------------ Santa Fe Vice City (diseño propio, estética neón de los 80)
+// ------------------------------------------------------------------ Santa Fe City (diseño propio, estética neón de los 80)
 
 const NEON_PINK = 0xff2fb9;
 const NEON_CYAN = 0x18ffff;

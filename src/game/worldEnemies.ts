@@ -251,7 +251,7 @@ export const WORLD_ENEMIES = {
   alien: (): Enemy => new Walker({ label: "alien", frames: WArt.alien, scale: 0.95, speed: [250, 320], hit: { w: 70, h: 125 }, stompable: true, anim: 0.15, hop: true }),
   bricky: (): Enemy => new Walker({ label: "bloquecito", frames: WArt.brickMonster, scale: 0.95, speed: [270, 350], hit: { w: 100, h: 96 }, stompable: true, anim: 0.18, hop: true }),
   copter: (): Enemy => new Flyer({ label: "helibloque", frames: WArt.brickCopter, scale: 0.9, speed: [260, 330], baseY: [620, 750], amp: 45, freq: 2, hit: { w: 110, h: 60 }, stompable: true, anim: 0.4 }),
-// Santa Fe Vice City
+// Santa Fe City
   skater: (): Enemy => new Walker({ label: "patinador", frames: WArt.skater, scale: 0.95, speed: [330, 420], hit: { w: 60, h: 140 }, stompable: true, anim: 0.18 }),
   flamingo: (): Enemy => new Flyer({ label: "flamenco", frames: WArt.flamingo, scale: 0.9, speed: [250, 320], baseY: [620, 740], amp: 45, freq: 1.8, hit: { w: 130, h: 56 }, stompable: true, anim: 0.12 }),
   car: (): Enemy => new Walker({ label: "auto neón", frames: WArt.neonCar, scale: 0.9, speed: [470, 560], hit: { w: 190, h: 60 }, stompable: true, anim: 0.3 }),
