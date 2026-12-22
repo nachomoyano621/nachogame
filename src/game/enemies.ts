@@ -71,22 +71,26 @@ export class DinoSkater extends Enemy {
   private readonly speed: number;
 
   /** speed: el tutorial usa uno lento. */
-  constructor(speed = rand(250, 330)) {
+  // el piso corre a BASE_WORLD_SPEED (320): con 250-330 quedaba clavado al suelo y parecía quieto
+  constructor(speed = rand(370, 440)) {
     super();
     this.speed = speed;
     this.spr = new AnimatedSprite([Texture.from("dino1"), Texture.from("dino2")], false);
     this.spr.anchor.set(0.5, 1);
     this.spr.scale.set(-0.7, 0.7);
-    this.spr.animationSpeed = 0.1;
+    this.spr.animationSpeed = 0.18;
     this.spr.play();
     this.addChild(this.spr);
     this.position.set(WIDTH + 130, GROUND_Y + 6);
   }
 
   protected override tick(dt: number, ctx: EnemyCtx): void {
-    this.x -= this.speed * ctx.speedMul * dt;
+    // patina a empujones: acelera y se inclina hacia adelante con cada uno (el promedio sigue siendo speed)
+    const push = Math.sin(this.t * 6);
+    this.x -= this.speed * (1 + 0.15 * push) * ctx.speedMul * dt;
     this.spr.update(dt * 60);
-    this.spr.y = -Math.abs(Math.sin(this.t * 9)) * 5;
+    this.spr.y = -Math.abs(Math.sin(this.t * 9)) * 9;
+    this.spr.rotation = -0.07 * push;
   }
 
   public override getHitbox(): Rectangle {
